@@ -93,6 +93,14 @@ npm run dev
   자동 재매핑 결과(`matched` 포함)는 쓰지 않습니다. 파일이 없거나 형식(`schemaVersion` 1, `decisions` 객체)이 다르면
   연결 없이 동작하므로, 그때 공식 태깅 결과의 선수학습 역추적(`foundationalPrerequisites` 등)은 비어 있습니다.
 
+### 외부 학습 지도 MCP 조회 (선택, 기본 꺼짐)
+
+`src/adapters/learning-map-mcp.mjs`는 사용자가 환경 변수(`K12_LEARNING_MAP_SECONDARY_CMD`,
+`K12_LEARNING_MAP_SPECIAL_CMD`)로 로컬 MCP 서버를 지정했을 때만 중등·특수교육 학습 지도 서버를 실행 시점에
+조회합니다. 두 서버는 라이선스 판정이 NOASSERTION이라 데이터·코드를 복사하지 않고, 고정한 판은
+`data/external/source-pins.json`에 커밋 sha와 sha256으로만 적습니다. 코드가 정확히 같을 때만 공식 성취기준에
+잇고 나머지는 `external-unmapped`로 돌려줍니다. 자세한 내용: [docs/external-learning-maps.md](docs/external-learning-maps.md).
+
 ---
 
 ## 🧪 테스트 실행

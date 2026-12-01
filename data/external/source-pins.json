@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "description": "실행 시점에만 조회하는 외부 학습 지도 MCP 서버의 고정 판. 이 파일에는 외부 데이터·코드가 없다. 커밋 sha와 그 커밋의 파일 sha256만 적는다. 자세한 설명은 docs/external-learning-maps.md.",
+  "idea": "외부 원천을 커밋 sha + sha256으로 고정하고, 공식 성취기준과 권장 배치를 나눈다는 생각은 DECK6/korean-k12-ai-curriculum의 data/source-pins.json에서 가져왔다(코드·데이터는 가져오지 않음).",
+  "sources": [
+    {
+      "key": "secondary",
+      "repo": "raphysicst-create/korean-secondary-learning-map-mcp",
+      "commit": "5f84cc5aa012bde62c7e3dab622992ef4560b491",
+      "commitDate": "2026-11-23T12:10:14+09:00",
+      "packageVersion": "0.4.0",
+      "retrievedAt": "2026-12-01T20:14:38+09:00",
+      "license": {
+        "githubSpdx": "NOASSERTION",
+        "status": "NOASSERTION — runtime lookup only, no copy",
+        "note": "LICENSE 파일은 MIT 본문 앞에 별도 문단을 덧붙인 형태라 GitHub가 SPDX를 판정하지 못한다. 이 저장소는 보수적으로 데이터·코드를 복사하지 않고 실행 시점 조회만 한다."
+      },
+      "curriculumBasis": "중학교·고등학교 보통교과(별책 3·4는 국가교육위원회 고시 제2026-1호 일부개정 반영본, 별책 20·21은 교육부 고시 제2022-33호, 별책 22는 국가교육위원회 고시 제2024-3호)",
+      "mapsToOfficial": true,
+      "files": {
+        "LICENSE": "214f49b8d2223e39a596dd371918bf1020c230954dceddfa46f0f281e0a5e809",
+        "package.json": "72fdf0b9415669cc92d62c15fdad6cc4a3895e93c9557d7312719fdd9fe247f2",
+        "data/kr/manifest.json": "33bf319104f8572f66cf7e5d35a6fdca18a95c44f6babd898f0bf96ca6a2a4fc",
+        "src/server.mjs": "4ed99c3633c3e4bcd5868970355b15b98d7038c136a307dd4b29ec5c6eaf2408"
+      },
+      "toolsUsed": ["get_standard", "get_transitions"]
+    },
+    {
+      "key": "special-education",
+      "repo": "raphysicst-create/korean-special-education-learning-map-mcp",
+      "commit": "957e04e6f7b14df3e03080c6c1c0c76664acc5b5",
+      "commitDate": "2026-11-15T20:26:03+09:00",
+      "packageVersion": "0.2.0",
+      "retrievedAt": "2026-12-01T20:14:38+09:00",
+      "license": {
+        "githubSpdx": "NOASSERTION",
+        "status": "NOASSERTION — runtime lookup only, no copy",
+        "note": "LICENSE 파일은 MIT 본문 앞에 별도 문단을 덧붙인 형태라 GitHub가 SPDX를 판정하지 못한다. 이 저장소는 보수적으로 데이터·코드를 복사하지 않고 실행 시점 조회만 한다."
+      },
+      "curriculumBasis": "특수교육 교육과정(교육부 고시 제2022-34호, 국가교육위원회 고시 제2026-2호 일부개정 반영) 기본 교육과정·특수교육 전문 교과",
+      "mapsToOfficial": false,
+      "files": {
+        "LICENSE": "2c576f4978665984a7a34b78872780225e6c55d2e0b5ff8fa2076fff3c700cf4",
+        "package.json": "1e4e5580ca9dc141b7129f62889da4bc8ca7721b0d5e69e68f5d9dd77e8147c8",
+        "data/kr/manifest.json": "8952e518caaed37121ebb50eaf5efdea73d644f71ea7ac520ce34bd6268964a9",
+        "src/server.mjs": "ab0c6be4488b6af0bc962634e641e4af60dabf77da7f7862736b89b6dcb77260"
+      },
+      "toolsUsed": ["get_standard"]
+    }
+  ]
+}
