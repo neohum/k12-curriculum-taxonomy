@@ -74,20 +74,27 @@ export function isDomainHeading(s) {
  * 문단 맨 앞의 성취기준 코드 표기를 읽는다. 지원하는 꼴:
  *  "[4사01-01]은 …", "[a], [b] …", "[a][b] …", "[a]~[b] …", "[4과09-01∼02] …", "[12전자01-01,03] …", "[9체02-01, 04, 07] …",
  *  "[9생일05-01/02/04] …"(뒷자리만 나열), "[[9환01-01] …"(여는 대괄호 중복 오기)
- * 반환: null 또는 { leader, tokens: [{ code, rangeEnd, extra, joinNext }] }
+ * 반환: null 또는 { leader, tokens: [{ code, rangeEnd, extra, joinNext }] }.
+ *   코드 나열 중간에 읽지 못하는 코드가 있으면 incomplete: true, badToken 이 붙는다(부분 성공으로 쓰면 안 된다).
  *   extra: 뒷자리만 나열된 같은 계열의 번호들(예: ["04", "07"]).
  *   joinNext: 다음 코드와의 관계 'list' | 'range' | null. rangeEnd 는 "∼02" 꼴의 끝 번호.
  */
 export function parseLeader(s) {
   let pos = 0;
   const tokens = [];
+  let incomplete = false;
+  let badToken = null;
   if (s.startsWith('[[')) pos = 1;
   for (;;) {
     const m = s.slice(pos).match(/^\[([^\[\]]+)\]/);
     if (!m) break;
     const inner = m[1].trim();
     const c = inner.match(INNER_CODE);
-    if (!c) break;
+    if (!c) {
+      // 앞에 정상 코드가 있고 코드처럼 생긴 괄호가 읽히지 않으면 부분 판독이다. 호출한 쪽이 문단을 분리해 보고한다.
+      if (tokens.length && /^\d{1,2}[가-힣A-Za-z(Ⅰ-Ⅲ]\S*\d{2}/.test(inner)) { incomplete = true; badToken = m[0]; }
+      break;
+    }
     // 코드 표기는 standards.json 과 같은 규칙으로 정규화한다(대시 변형 → '-').
     const code = normalizeCode(`[${inner.replace(/(?:[∼~]\d{2}|(?:\s*[,/]\s*\d{2})+)$/, '')}]`);
     const extra = c[6] ? c[6].match(/\d{2}/g) : [];
@@ -99,7 +106,9 @@ export function parseLeader(s) {
     pos += sep[1].length;
   }
   if (!tokens.length) return null;
-  return { leader: s.slice(0, pos).trim(), tokens };
+  const out = { leader: s.slice(0, pos).trim(), tokens };
+  if (incomplete) Object.assign(out, { incomplete, badToken });
+  return out;
 }
 
 const trimText = (raw) => raw.trim();
@@ -139,10 +148,11 @@ export function extractBookCommentary(paragraphs, rows) {
 
   const attach = (rowsHit, par, leader, attachment, warn) => {
     for (const r of rowsHit) {
-      const e = byStandard.get(r.id) ?? { paragraphs: [], leaders: [], attachment, sharedWith: [], warnings: [] };
+      const e = byStandard.get(r.id) ?? { paragraphs: [], leaders: [], attachment, sharedWith: [], shares: [], warnings: [] };
       e.paragraphs.push(par);
       e.leaders.push(leader);
-      if (rowsHit.length > 1) e.sharedWith = rowsHit.map((x) => x.id);
+      e.shares.push({ leader, ids: rowsHit.map((x) => x.id) });
+      e.sharedWith = [...new Set([...e.sharedWith, ...(rowsHit.length > 1 ? rowsHit.map((x) => x.id) : [])])];
       if (e.paragraphs.length > 1) e.warnings.push('같은 성취기준에 해설 문단이 둘 이상 있어 줄바꿈으로 이어 붙임');
       if (warn) e.warnings.push(warn);
       if (e.attachment !== attachment) e.attachment = 'mixed';
@@ -232,7 +242,11 @@ export function extractBookCommentary(paragraphs, rows) {
 
     if (mode === 'expl') {
       const leader = parseLeader(s);
-      if (leader) {
+      if (leader?.incomplete) {
+        note.explOrphans.push(trimText(s));
+        codeLike.push({ code: leader.badToken, paragraphIndex: i });
+        last = null;
+      } else if (leader) {
         const block = note.block;
         const par = withEquations(s);
         const { hits, bad } = expand(leader, note.explHeadIndex, block, par);
@@ -497,7 +511,8 @@ export const COMMENTARY_PROVENANCE = {
   commentary: { kind: 'verbatim', note: '"(가) 성취기준 해설" 아래 해당 코드로 시작하는 HWP 문단 텍스트 그대로(앞뒤 공백만 제거, 코드 표기 포함). 코드로 시작하지 않는 이어지는 문단은 줄바꿈으로 이어 붙이고 parseWarning 에 적는다. 해설이 없으면 null. 문장을 만들어 채우지 않는다. 수식은 standards.json 과 같은 방식으로 처리한다.' },
   leader: { kind: 'verbatim', note: '해설 문단 맨 앞의 코드 표기 그대로(예: "[4과09-01∼02]"). 해설이 없으면 null.' },
   attachment: { kind: 'derived-from-structure', note: '해설을 성취기준에 붙인 방식. code: 코드 하나로 시작, list: 여러 코드를 나열, range: "∼" 또는 "~"로 이은 범위를 목록의 성취기준으로 펼침, mixed: 방식이 섞임. 해설이 없으면 null.' },
-  sharedWithStandardIds: { kind: 'derived-from-structure', note: '같은 해설 문단이 함께 붙은 성취기준 id(자기 자신 포함). 하나에만 붙었으면 빈 배열.' },
+  sharedWithStandardIds: { kind: 'derived-from-structure', note: '해설 문단이 둘 이상의 성취기준에 걸린 경우 그 문단들의 대상 id 합집합(자기 자신 포함). 하나에만 붙은 문단만 있으면 빈 배열.' },
+  paragraphShares: { kind: 'derived-from-structure', note: '붙은 해설 문단(앞에서부터 순서대로)마다 그 문단의 코드 표기(leader)와 걸린 성취기준 id. 문단마다 대상이 다를 때 어느 문단이 누구와 공유되는지 여기서 본다. 해설이 없으면 빈 배열.' },
   source: { kind: 'derived-from-structure', note: 'book 은 별책 번호. 쪽 번호는 PDF 대조가 필요해 넣지 않았다.' },
   parseWarning: { kind: 'derived-from-structure', note: '추출기가 남긴 경고' },
 };
@@ -590,6 +605,7 @@ export function run({ rawDir, sources, standardsDoc, existingReport }) {
         leader: e ? e.leaders[0] : null,
         attachment: e ? e.attachment : null,
         sharedWithStandardIds: e ? e.sharedWith : [],
+        paragraphShares: e ? e.shares.map((x) => ({ leader: x.leader, standardIds: x.ids })) : [],
         source: { book: book.book },
         parseWarning: e && e.warnings.length ? [...new Set(e.warnings)].join('; ') : null,
       });

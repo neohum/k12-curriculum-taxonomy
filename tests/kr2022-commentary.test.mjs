@@ -238,7 +238,7 @@ test('AC-2: 성취기준마다 정확히 한 줄이 있고, 해설이 없으면 
   for (const c of commentary.commentaries) {
     if (c.commentary === null) {
       without++;
-      assert.deepEqual([c.leader, c.attachment, c.sharedWithStandardIds, c.parseWarning], [null, null, [], null]);
+      assert.deepEqual([c.leader, c.attachment, c.sharedWithStandardIds, c.paragraphShares, c.parseWarning], [null, null, [], [], null]);
     } else {
       assert.ok(c.commentary.length > 0 && c.commentary === c.commentary.trim());
       assert.ok(c.commentary.startsWith(c.leader), `${c.standardId}: 해설이 원문 코드 표기로 시작하지 않음`);
@@ -394,6 +394,40 @@ test('Codex2-2: 파일 끝의 짧은 번호 문단은 본문으로 보존한다'
   // 해설 자리의 파일 끝 번호 문단도 보존한다
   const r2 = extractBookCommentary(['(1) 영역', '[9가01-01] 문장이다.', '(가) 성취기준 해설', '[9가01-01]은 해설이다.', '(1) 끝 문단'], rows);
   assert.deepEqual(r2.notes[0].explOrphans, ['(1) 끝 문단']);
+});
+
+test('Codex3-1: 정상 코드 뒤에 읽지 못하는 코드가 나열된 해설은 부분 성공으로 붙이지 않고 분리해 보고한다', () => {
+  const partial = parseLeader('[9가01-01], [9가01(02] 이 성취기준은 …');
+  assert.equal(partial.incomplete, true);
+  assert.equal(partial.badToken, '[9가01(02]');
+  assert.equal(parseLeader('[9가01-01][1단계] 이 문단 …').incomplete, undefined, '코드 모양이 아닌 괄호는 부분 판독 실패가 아니다');
+  const P = [
+    '(1) 영역', '[9가01-01] 문장이다.', '[9가01-02] 둘째 문장이다.',
+    '(가) 성취기준 해설', '[9가01-01], [9가01(02] 이 성취기준은 깨진 코드 나열이다.', '(2) 다음 영역', '[9가02-01] 다음.',
+  ];
+  const rows = [
+    { code: '[9가01-01]', index: 1, id: 'b9:[9가01-01]', book: '별책 9' },
+    { code: '[9가01-02]', index: 2, id: 'b9:[9가01-02]', book: '별책 9' },
+    { code: '[9가02-01]', index: 6, id: 'b9:[9가02-01]', book: '별책 9' },
+  ];
+  const r = extractBookCommentary(P, rows);
+  assert.equal(r.byStandard.size, 0, '첫 코드에만 붙으면 안 된다');
+  assert.deepEqual(r.notes[0].explOrphans, ['[9가01-01], [9가01(02] 이 성취기준은 깨진 코드 나열이다.']);
+  assert.deepEqual(r.codeLike.map((c) => c.code), ['[9가01(02]']);
+});
+
+test('Codex3-2: 한 성취기준이 서로 다른 공유 해설 문단에 속하면 문단별 공유 관계를 모두 보존한다', () => {
+  const P = [
+    '(1) 영역', '[9가01-01] a.', '[9가01-02] b.', '[9가01-03] c.',
+    '(가) 성취기준 해설', '[9가01-01], [9가01-02] 첫 공유 문단이다.', '[9가01-01], [9가01-03] 둘째 공유 문단이다.', '(2) 다음', '[9가02-01] d.',
+  ];
+  const rows = ['01', '02', '03'].map((n, i) => ({ code: `[9가01-${n}]`, index: 1 + i, id: `b9:[9가01-${n}]`, book: '별책 9' }));
+  rows.push({ code: '[9가02-01]', index: 8, id: 'b9:[9가02-01]', book: '별책 9' });
+  const r = extractBookCommentary(P, rows);
+  const a = r.byStandard.get('b9:[9가01-01]');
+  assert.deepEqual(a.shares.map((x) => x.ids), [['b9:[9가01-01]', 'b9:[9가01-02]'], ['b9:[9가01-01]', 'b9:[9가01-03]']]);
+  assert.deepEqual(a.sharedWith, ['b9:[9가01-01]', 'b9:[9가01-02]', 'b9:[9가01-03]'], 'sharedWith 는 모든 공유 대상의 합집합');
+  assert.deepEqual(r.byStandard.get('b9:[9가01-02]').shares.map((x) => x.ids.length), [2]);
 });
 
 test('AC-6: standards.json 은 이 작업 시점의 내용과 바이트 단위로 같다(sha256 고정)', () => {
