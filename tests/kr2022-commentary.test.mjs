@@ -4,6 +4,7 @@ import { readFileSync, mkdtempSync, writeFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
 import {
   parseLeader, isDomainHeading, extractBookCommentary, parseContentTable, extractContentSystem, run,
 } from '../scripts/kr2022/extract-commentary.mjs';
@@ -322,10 +323,53 @@ test('AC-5: 초등 5~6학년 사회 「달라지는 시대, 변화하는 생활 
   assert.equal(t.hasMergedCells, true);
 });
 
-test('AC-6: standards.json 은 이 작업이 건드리지 않는다(원문에서 다시 센 목록과 같아야 추출이 진행된다)', () => {
-  assert.equal(standardsDoc.standards.length, 4296);
-  const ids = new Set(standardsDoc.standards.map((s) => s.id));
-  assert.equal(ids.size, 4296);
+test('Codex-1: 해설·고려 사항 안의 짧은 번호 문단은 영역 제목이 아니라 본문으로 보존한다', () => {
+  const P = [
+    '(1) 첫 영역', '[9가01-01] 문장이다.', '[9가01-02] 둘째 문장이다.',
+    '(가) 성취기준 해설', '[9가01-01]은 해설이다.', '(1) 짧은 번호 항목', '[9가01-02]는 번호 항목 뒤의 해설이다.',
+    '(나) 성취기준 적용 시 고려 사항', '(1) 첫째 고려', '(2) 둘째 고려', '마지막 고려 문단이다.',
+    '(2) 다음 영역', '[9가02-01] 다음 영역 문장이다.',
+  ];
+  const rows = [
+    { code: '[9가01-01]', index: 1, id: 'b9:[9가01-01]', book: '별책 9' },
+    { code: '[9가01-02]', index: 2, id: 'b9:[9가01-02]', book: '별책 9' },
+    { code: '[9가02-01]', index: 12, id: 'b9:[9가02-01]', book: '별책 9' },
+  ];
+  const r = extractBookCommentary(P, rows);
+  assert.ok(r.byStandard.has('b9:[9가01-02]'), '번호 항목 뒤의 해설이 누락됨');
+  assert.ok(r.byStandard.get('b9:[9가01-01]').paragraphs.some((t) => t.includes('해설이다')));
+  assert.deepEqual(r.byStandard.get('b9:[9가01-01]').paragraphs, ['[9가01-01]은 해설이다.'], '번호 문단을 앞 해설에 붙이지 않는다');
+  assert.deepEqual(r.notes[0].explOrphans, ['(1) 짧은 번호 항목'], '번호 항목 문단이 따로 보존되어야 함');
+  assert.match(r.notes[0].warnings.join(), /제목이 아닌 본문/);
+  assert.deepEqual(r.notes[0].consParagraphs.map((p) => p.text), ['(1) 첫째 고려', '(2) 둘째 고려', '마지막 고려 문단이다.']);
+  assert.equal(r.notes.length, 1);
+});
+
+test('Codex-2: 여러 행에 걸친 소범주 칸의 합침 범위를 보존한다', () => {
+  const t = {
+    rows: 6, cols: 3,
+    cells: [
+      cell(0, 0, 1, 2, '핵심 아이디어'), cell(0, 2, 1, 1, '• 가짜'),
+      cell(1, 0, 1, 2, '범주'), cell(1, 2, 1, 1, '내용 요소'),
+      cell(2, 0, 3, 1, '지식·이해'), cell(2, 1, 2, 1, '두 줄 소범주'), cell(2, 2, 1, 1, '• 가'),
+      cell(3, 2, 1, 1, '• 나'),
+      cell(4, 1, 1, 1, '한 줄 소범주'), cell(4, 2, 1, 1, '• 다'),
+      cell(5, 0, 1, 2, '과정·기능'), cell(5, 2, 1, 1, '• 라'),
+    ],
+  };
+  const res = parseContentTable(t);
+  assert.equal(res.ok, true);
+  const rows = res.value.categories[0].rows;
+  assert.deepEqual(rows.map((r) => [r.subCategory, r.subCategoryRowSpan, r.subCategoryFromRow]), [
+    ['두 줄 소범주', 2, 2],
+    [null, null, 2],
+    ['한 줄 소범주', 1, 4],
+  ]);
+});
+
+test('AC-6: standards.json 은 이 작업 시점의 내용과 바이트 단위로 같다(sha256 고정)', () => {
+  const sha = createHash('sha256').update(readFileSync(path.join(DIR, 'standards.json'))).digest('hex');
+  assert.equal(sha, 'be00482c5d292282c32784761c00c816b2ed1e98b998bb8ba77299b728dcc580');
 });
 
 // ---- 원문 재추출(KR2022_RAW_DIR 이 있을 때만) ---------------------------------------------------

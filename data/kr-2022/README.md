@@ -62,13 +62,13 @@ node scripts/kr2022/extract-standards.mjs --raw-dir <sources.json의 파일을 �
   - `commentary`: 해설 문단 그대로(코드 표기 포함). **해설이 없으면 `null`**이고 문장을 만들어 채우지 않습니다.
   - `leader`: 문단 맨 앞의 코드 표기 그대로(예: `[4과09-01∼02]`). `attachment`는 코드 하나(`code`), 코드 나열(`list`), `∼`·`~` 범위(`range`), 섞임(`mixed`) 중 하나입니다. 하나의 문단이 여러 성취기준에 걸리면 같은 글이 각각에 붙고 `sharedWithStandardIds`에 대상이 적힙니다.
   - 연결은 해설 제목 바로 위 영역 목록 안에서만 코드로 합니다. 목록에 없는 코드(원문 오기)는 어느 성취기준에도 붙이지 않고 보고서의 `unlinkedCommentaryCodes`에 적으며, 문단은 `applicationNotes[].explanationOrphans`에 그대로 보존합니다. 같은 목록에 같은 코드가 두 번 나오는 별책 21 `[12스경02-02]`는 해설을 목록 순서로 붙였고, 해설이 `[12스경02-03]`이라 부르는 두 번째 항목(`b21:[12스경02-02]#2`)은 비어 있습니다.
-- `applicationNotes`: 영역 단위의 고려 사항. `coversStandardIds`가 그 영역 목록의 성취기준이고, `paragraphs`가 문단입니다. 해설 자리에 "없음"만 있으면 `explanationNone: true`, 코드로 시작하지 않아 붙일 곳이 없는 해설 문단(영역 전체 설명 등)은 `explanationOrphans`에 있습니다.
+- `applicationNotes`: 영역 단위의 고려 사항(해설·고려 사항 안의 "(n) …" 짧은 문단은, 뒤에 성취기준 목록이 오지 않으면 제목이 아닌 본문으로 보존하고 `parseWarning`에 적습니다). `coversStandardIds`가 그 영역 목록의 성취기준이고, `paragraphs`가 문단입니다. 해설 자리에 "없음"만 있으면 `explanationNone: true`, 코드로 시작하지 않아 붙일 곳이 없는 해설 문단(영역 전체 설명 등)은 `explanationOrphans`에 있습니다.
 
 ## 내용 체계 (`content-system.json`)
 
 별책의 "내용 체계" 표를 칸 구조 그대로 읽은 것입니다(`scripts/kr2022/lib/hwp5.mjs`의 `hwpBlocks`가 HWP 표의 행·열·합침을 보존합니다).
 
-- `tables`: 읽은 표 541개. 표마다 `heading`(표 바로 앞 문단)과 `areaName`("(n) 이름" 꼴일 때만, 아니면 `null`), `coreIdeas`(핵심 아이디어), `columns`(내용 칸 열 머리: 학교급·학년군 또는 영역 이름), `categories`(지식·이해 / 과정·기능 / 가치·태도 → `rows[]` → `cells[].items`).
+- `tables`: 읽은 표 541개. 표마다 `heading`(표 바로 앞 문단)과 `areaName`("(n) 이름" 꼴일 때만, 아니면 `null`), `coreIdeas`(핵심 아이디어), `columns`(내용 칸 열 머리: 학교급·학년군 또는 영역 이름), `categories`(지식·이해 / 과정·기능 / 가치·태도 → `rows[]` → `cells[].items`). 소범주 칸이 여러 행에 걸치면 시작 행에 `subCategory`와 `subCategoryRowSpan`이 있고, 이어지는 행은 `subCategory: null`에 `subCategoryFromRow`로 소범주가 시작한 행을 가리킵니다.
 - 원문의 칸이 합쳐져 있으면 `cells[].colSpan`·`rowSpan`·`merged`로 표시합니다(예: 한국사 표에서 과정·기능은 3~4학년과 5~6학년이 한 칸). `gradeBandSplit: false`는 학년군으로 나뉘지 않은 표(고등학교 과목 등)입니다. 원문의 "-"(해당 없음) 표시도 그대로 둡니다.
 - `unreadTables`: 읽지 못한 표와 이유, 칸 그대로의 내용. 별책 15(바른 생활·슬기로운 생활·즐거운 생활)의 3개는 영역·핵심 아이디어·교과별 열이 한 표에 있는 다른 배치라 읽지 않았습니다.
 - 성취기준의 `domain`("달라지는 시대, 변화하는 생활 모습" 등)과 내용 체계의 영역("한국사" 등)은 원문에서 이름으로 이어져 있지 않아 연결 필드를 만들지 않았습니다.

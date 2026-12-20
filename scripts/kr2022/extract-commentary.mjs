@@ -52,6 +52,13 @@ const BRACKET_ONLY = /^\[([^\]]+)\]$/;
 const INNER_CODE = /^(\d{1,2})([^\[\]\s\d–−‐-][^\[\]\s]*?)-?(\d{2})[-–−‐](\d{2})(?:[∼~](\d{2})|((?:\s*[,/]\s*\d{2})+))?$/;
 
 // 영역 소제목 "(n) 이름". 해설·고려 사항 문단이 "(1) …"로 시작하는 긴 문장일 때는 제목으로 보지 않는다.
+// 영역 제목 뒤에는 성취기준 목록(extractBook 이 성취기준으로 센 줄)이나 목록 머리 기호가 온다.
+// 뒤가 목록이 아니라 해설·고려 사항 본문이면 제목이 아니다. 해설 문단도 코드로 시작하므로 코드 모양만으로는 가리지 못한다.
+export function followedByList(next, nextIsStandardRow) {
+  if (next === null || next === undefined) return true;
+  return nextIsStandardRow || /^\[(초등학교|중학교|고등학교)/.test(next) || /^[\ue000-\uf8ff\u{f0000}-\u{ffffd}]/u.test(next);
+}
+
 export function isDomainHeading(s) {
   return DOMAIN_HEADING.test(s) && !CODE_AT_START.test(s) && s.length <= 60 && !/[.。]$/.test(s);
 }
@@ -113,6 +120,7 @@ export function extractBookCommentary(paragraphs, rows) {
   let note = null;
   let last = null; // 마지막으로 해설 문단을 붙인 항목(이어지는 문단용)
 
+  const rowIndexes = new Set(rows.map((r) => r.index));
   const blockRows = (headIndex) => rows.filter((r) => r.index > blockStart && r.index < headIndex);
 
   const finish = () => {
@@ -179,11 +187,11 @@ export function extractBookCommentary(paragraphs, rows) {
     if (H_EXPL.test(s)) {
       finish();
       mode = 'expl';
-      note = { explHeadIndex: i, consHeadIndex: null, block: blockRows(i), explNone: false, explOrphans: [], consParagraphs: [] };
+      note = { explHeadIndex: i, consHeadIndex: null, block: blockRows(i), explNone: false, explOrphans: [], consParagraphs: [], warnings: [] };
       continue;
     }
     if (H_CONS.test(s)) {
-      if (!note) note = { explHeadIndex: null, consHeadIndex: i, block: blockRows(i), explNone: false, explOrphans: [], consParagraphs: [] };
+      if (!note) note = { explHeadIndex: null, consHeadIndex: i, block: blockRows(i), explNone: false, explOrphans: [], consParagraphs: [], warnings: [] };
       note.consHeadIndex = i;
       mode = 'cons';
       last = null;
@@ -191,8 +199,23 @@ export function extractBookCommentary(paragraphs, rows) {
     }
 
     const br = BRACKET_ONLY.test(s) && !CODE_AT_START.test(`${s} `);
-    const domainHead = isDomainHeading(s);
-    if (mode && DOMAIN_HEADING.test(s) && !domainHead && !CODE_AT_START.test(s)) ambiguous.push({ index: i, text: s.slice(0, 40) });
+    let domainHead = isDomainHeading(s);
+    if (domainHead && mode) {
+      // 해설·고려 사항 안의 "(1) …" 문단은 제목처럼 보여도 뒤가 본문이면 본문으로 보존한다.
+      let j = i + 1;
+      while (j < paragraphs.length && !paragraphs[j].trim()) j++;
+      if (!followedByList(j < paragraphs.length ? paragraphs[j].trim() : null, rowIndexes.has(j))) {
+        domainHead = false;
+        ambiguous.push({ index: i, text: s.slice(0, 40) });
+        if (note) note.warnings.push(`번호로 시작하는 짧은 문단 "${s.slice(0, 20)}"을 제목이 아닌 본문으로 봄`);
+        if (mode === 'expl') {
+          // 어느 성취기준의 해설인지 알 수 없는 영역 단위 글이므로 앞 해설에 붙이지 않고 따로 보존한다.
+          note.explOrphans.push(trimText(s));
+          last = null;
+          continue;
+        }
+      }
+    } else if (mode && DOMAIN_HEADING.test(s) && !domainHead && !CODE_AT_START.test(s)) ambiguous.push({ index: i, text: s.slice(0, 40) });
     if (domainHead || SECTION_RESET.test(s) || br || /^나\.\s*성취기준/.test(s)) {
       if (mode) finish();
       blockStart = i;
@@ -361,8 +384,19 @@ export function parseContentTable(table) {
     }
     if (!current) continue;
     let subCategory = null;
+    let subCategoryRowSpan = null;
+    let subCategoryFromRow = null;
     const subs = table.cells.filter((c) => c.row === r && c.col >= 1 && c.col < X);
-    if (subs.length) subCategory = collapse(subs.map((c) => itemsOf(c, warnings).join(' ')).join(' '));
+    if (subs.length) {
+      subCategory = collapse(subs.map((c) => itemsOf(c, warnings).join(' ')).join(' '));
+      subCategoryRowSpan = Math.max(...subs.map((c) => c.rowSpan));
+      subCategoryFromRow = r;
+    } else if (X > 1) {
+      // 앞 행에서 시작해 이 행까지 걸친 소범주 칸이 있으면 어디서 시작했는지 남긴다.
+      const catStart = current.rows.length ? current.rows[0].row : r;
+      const above = table.cells.find((c) => c.col >= 1 && c.col < X && c.row >= catStart && c.row < r && r < c.row + c.rowSpan);
+      if (above) subCategoryFromRow = above.row;
+    }
     const cells = table.cells
       .filter((c) => c.row === r && c.col >= X)
       .sort((a, b) => a.col - b.col)
@@ -373,7 +407,7 @@ export function parseContentTable(table) {
         merged: c.colSpan > 1 || c.rowSpan > 1,
         items: itemsOf(c, warnings),
       }));
-    current.rows.push({ row: r, subCategory, cells });
+    current.rows.push({ row: r, subCategory, subCategoryRowSpan, subCategoryFromRow, cells });
   }
 
   return {
@@ -478,7 +512,7 @@ export const CONTENT_PROVENANCE = {
   columnKind: { kind: 'derived-from-structure', note: 'grade-band: 내용 칸의 열 머리가 학교급·학년(군)이다. other: 열 머리가 영역 이름 등 다른 것이거나 머리 글이 없다(고등학교 과목 표 등).' },
   gradeBandSplit: { kind: 'derived-from-structure', note: '내용 칸이 학년(군) 열 둘 이상으로 나뉘어 있으면 true. false 면 학년(군)별로 나뉘지 않은 표(고등학교 과목 등).' },
   hasMergedCells: { kind: 'derived-from-structure', note: '내용 요소 칸 중 둘 이상의 열 또는 행에 걸친 칸이 있으면 true. 합쳐진 칸은 각 칸의 merged/colSpan/rowSpan 으로 표시한다.' },
-  categories: { kind: 'verbatim', note: 'label 은 범주 칸의 글(줄바꿈·연속 공백은 한 칸으로), key 는 label 에서 정한 knowledge/process/value(모르는 이름이면 null). rows[].subCategory 는 소범주 칸의 글(없으면 null). cells[].items 는 칸의 문단 그대로(앞뒤 공백만 제거, 원문의 "-" 표시 포함). 칸이 다음 행까지 걸친 경우 걸친 행에는 칸이 나오지 않는다.' },
+  categories: { kind: 'verbatim', note: 'label 은 범주 칸의 글(줄바꿈·연속 공백은 한 칸으로), key 는 label 에서 정한 knowledge/process/value(모르는 이름이면 null). rows[].subCategory 는 소범주 칸의 글(칸이 시작하는 행에만 나오고, 없으면 null). subCategoryRowSpan 은 그 칸이 걸친 행 수, subCategoryFromRow 는 소범주 칸이 시작한 행(앞 행에서 이어진 행은 subCategory 가 null 이고 이 값으로 어느 소범주에 속하는지 알 수 있다). cells[].items 는 칸의 문단 그대로(앞뒤 공백만 제거, 원문의 "-" 표시 포함). 칸이 다음 행까지 걸친 경우 걸친 행에는 칸이 나오지 않는다.' },
   parseWarning: { kind: 'derived-from-structure', note: '추출기가 남긴 경고' },
 };
 
@@ -557,6 +591,7 @@ export function run({ rawDir, sources, standardsDoc, existingReport }) {
       const first = cover[0] ? byId.get(cover[0].id) : null;
       noteSeq++;
       const warns = [...new Set(n.consParagraphs.map((p) => p.warning).filter(Boolean))];
+      warns.push(...n.warnings);
       if (!cover.length) warns.push('이 고려 사항 위에 성취기준 목록을 찾지 못함');
       applicationNotes.push({
         id: `b${bookNo}:n${String(noteSeq).padStart(4, '0')}`,

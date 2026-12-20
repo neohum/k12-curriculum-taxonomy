@@ -848,10 +848,15 @@
             "without": 2
           }
         },
-        "commentaryParagraphsWithoutCode": 0,
+        "commentaryParagraphsWithoutCode": 19,
         "explanationNoneMarkers": 0,
         "applicationNotes": 30,
-        "ambiguousHeadings": [],
+        "ambiguousHeadings": [
+          {
+            "index": 3350,
+            "text": "(2) 성취기준 적용 시 고려사항"
+          }
+        ],
         "contentTablesRead": 27,
         "contentTablesUnread": []
       },
@@ -1530,7 +1535,7 @@
       "standards": 4296,
       "withCommentary": 2545,
       "withoutCommentary": 1751,
-      "applicationNotes": 914,
+      "applicationNotes": 915,
       "contentTablesRead": 541,
       "contentTablesUnread": 3,
       "commentaryCodesWithoutStandard": 9
