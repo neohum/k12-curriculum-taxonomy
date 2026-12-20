@@ -14,9 +14,9 @@
 // - standards.json 은 읽기만 한다. 원문에서 다시 센 성취기준이 standards.json 과 어긋나면 중단한다.
 // - 내용 체계 표는 HWP 표의 칸(행·열·합침)을 그대로 읽는다. 읽지 못한 표는 이유와 함께 content-system.json
 //   의 unreadTables 에 칸 그대로 남기고 보고서에도 적는다.
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync, realpathSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { hwpParagraphs, hwpBlocks } from './lib/hwp5.mjs';
 import {
   extractBook, loadVerified, normalizeCode, renderEquations, COPYRIGHT_BASIS,
@@ -60,10 +60,14 @@ export function followedByList(next, nextIsStandardRow) {
   return nextIsStandardRow || /^\[(초등학교|중학교|고등학교)/.test(next) || /^[\ue000-\uf8ff\u{f0000}-\u{ffffd}]/u.test(next);
 }
 
+// 성취기준 코드를 적으려다 틀린 것처럼 보이는 토큰(숫자+글자로 시작하고 두 자리 숫자를 포함). "[1단계]" 같은 일반 대괄호는 아니다.
+export function looksLikeCodeToken(lead) {
+  return /^\[+\d{1,2}[가-힣A-Za-z(Ⅰ-Ⅲ]/.test(lead) && lead.includes(']') && /\d{2}/.test(lead);
+}
+
 // 맨 앞이 성취기준 코드처럼 생겼지만(예: "[9사(일사]11-01]에서는") parseLeader 가 읽지 못한 문단
 export function codeLikeLead(s) {
-  const lead = s.split(/\s/)[0];
-  return /^\[+\d{1,2}[가-힣A-Za-z(Ⅰ-Ⅲ]/.test(lead) && lead.includes(']');
+  return looksLikeCodeToken(s.split(/\s/)[0]);
 }
 
 export function isDomainHeading(s) {
@@ -80,33 +84,43 @@ export function isDomainHeading(s) {
  *   joinNext: 다음 코드와의 관계 'list' | 'range' | null. rangeEnd 는 "∼02" 꼴의 끝 번호.
  */
 export function parseLeader(s) {
-  let pos = 0;
+  let pos = s.startsWith('[[') ? 1 : 0;
+  let end = 0;
   const tokens = [];
   let incomplete = false;
   let badToken = null;
-  if (s.startsWith('[[')) pos = 1;
   for (;;) {
     const m = s.slice(pos).match(/^\[([^\[\]]+)\]/);
     if (!m) break;
     const inner = m[1].trim();
     const c = inner.match(INNER_CODE);
-    if (!c) {
-      // 앞에 정상 코드가 있고 코드처럼 생긴 괄호가 읽히지 않으면 부분 판독이다. 호출한 쪽이 문단을 분리해 보고한다.
-      if (tokens.length && /^\d{1,2}[가-힣A-Za-z(Ⅰ-Ⅲ]\S*\d{2}/.test(inner)) { incomplete = true; badToken = m[0]; }
-      break;
-    }
+    if (!c) break;
     // 코드 표기는 standards.json 과 같은 규칙으로 정규화한다(대시 변형 → '-').
     const code = normalizeCode(`[${inner.replace(/(?:[∼~]\d{2}|(?:\s*[,/]\s*\d{2})+)$/, '')}]`);
     const extra = c[6] ? c[6].match(/\d{2}/g) : [];
     tokens.push({ code, rangeEnd: c[5] ?? null, extra, joinNext: null });
     pos += m[0].length;
-    const sep = s.slice(pos).match(/^(\s*,\s*|\s*[~∼]\s*|)(?=\[\[?\d)/);
-    if (!sep) break;
-    tokens[tokens.length - 1].joinNext = /[~∼]/.test(sep[1]) ? 'range' : 'list';
-    pos += sep[1].length;
+    end = pos;
+    // 다음 토큰이 실제로 유효한 코드일 때만 이음 관계와 위치를 확정한다.
+    const sep = s.slice(pos).match(/^(\s*,\s*|\s*[~∼]\s*|)/)[1];
+    const after = pos + sep.length;
+    const np = s.startsWith('[[', after) ? after + 1 : after;
+    const nm = s.slice(np).match(/^\[([^\[\]]+)\]/);
+    if (nm && INNER_CODE.test(nm[1].trim())) {
+      tokens[tokens.length - 1].joinNext = /[~∼]/.test(sep) ? 'range' : 'list';
+      pos = np;
+      continue;
+    }
+    // 다음이 코드처럼 생겼지만 읽히지 않으면 부분 판독이다. 호출한 쪽이 문단을 분리해 보고한다.
+    const lead = s.slice(after).split(/\s/)[0];
+    if (looksLikeCodeToken(lead)) {
+      incomplete = true;
+      badToken = lead.slice(0, lead.lastIndexOf(']') + 1);
+    }
+    break;
   }
   if (!tokens.length) return null;
-  const out = { leader: s.slice(0, pos).trim(), tokens };
+  const out = { leader: s.slice(0, end).trim(), tokens };
   if (incomplete) Object.assign(out, { incomplete, badToken });
   return out;
 }
@@ -135,6 +149,13 @@ export function extractBookCommentary(paragraphs, rows) {
   let mode = null;
   let note = null;
   let last = null; // 마지막으로 해설 문단을 붙인 항목(이어지는 문단용)
+
+  // 해설 자리에서 붙일 곳이 없는 문단은 수식 처리를 거쳐 보존한다.
+  const addOrphan = (raw) => {
+    const par = withEquations(raw);
+    note.explOrphans.push(par.text);
+    if (par.warning) note.warnings.push(par.warning);
+  };
 
   const rowIndexes = new Set(rows.map((r) => r.index));
   const blockRows = (headIndex) => rows.filter((r) => r.index > blockStart && r.index < headIndex);
@@ -168,23 +189,32 @@ export function extractBookCommentary(paragraphs, rows) {
     return hit ? { row: hit } : null;
   };
 
-  const expand = (leader, headIndex, block, par) => {
+  const expand = (leader, headIndex, block) => {
     const hits = [];
     const bad = [];
     const toks = leader.tokens;
+    const span = (a, b) => rows.filter((r) => r.index >= a.index && r.index <= b.index && r.book === a.book);
     for (let t = 0; t < toks.length; t++) {
       const tok = toks[t];
       const a = resolveCode(tok.code, headIndex, block);
-      if (!a) { bad.push(tok.code); continue; }
+      const isRangeToNext = tok.joinNext === 'range' && toks[t + 1];
+      if (!a) {
+        bad.push(tok.code);
+        // 시작 코드를 못 찾은 범위는 끝 코드에도 부분 연결하지 않는다.
+        if (isRangeToNext) { bad.push(toks[t + 1].code); t++; }
+        continue;
+      }
       if (tok.rangeEnd) {
         const endCode = tok.code.replace(/\d{2}\]$/, `${tok.rangeEnd}]`);
         const b = resolveCode(endCode, headIndex, block);
-        if (!b) { bad.push(endCode); hits.push(a.row); continue; }
-        hits.push(...rows.filter((r) => r.index >= a.row.index && r.index <= b.row.index && r.book === a.row.book));
-      } else if (tok.joinNext === 'range' && toks[t + 1]) {
+        if (!b) { bad.push(endCode); hits.push(a.row); }
+        else if (b.row.index < a.row.index) bad.push(tok.code, endCode); // 역순 범위는 연결하지 않고 보고한다
+        else hits.push(...span(a.row, b.row));
+      } else if (isRangeToNext) {
         const b = resolveCode(toks[t + 1].code, headIndex, block);
-        if (!b) { hits.push(a.row); continue; }
-        hits.push(...rows.filter((r) => r.index >= a.row.index && r.index <= b.row.index));
+        if (!b) { bad.push(toks[t + 1].code); hits.push(a.row); }
+        else if (b.row.index < a.row.index) bad.push(tok.code, toks[t + 1].code);
+        else hits.push(...span(a.row, b.row));
         t++;
       } else hits.push(a.row);
       for (const n of tok.extra ?? []) {
@@ -227,7 +257,7 @@ export function extractBookCommentary(paragraphs, rows) {
         if (note) note.warnings.push(`번호로 시작하는 짧은 문단 "${s.slice(0, 20)}"을 제목이 아닌 본문으로 봄`);
         if (mode === 'expl') {
           // 어느 성취기준의 해설인지 알 수 없는 영역 단위 글이므로 앞 해설에 붙이지 않고 따로 보존한다.
-          note.explOrphans.push(trimText(s));
+          addOrphan(s);
           last = null;
           continue;
         }
@@ -243,13 +273,13 @@ export function extractBookCommentary(paragraphs, rows) {
     if (mode === 'expl') {
       const leader = parseLeader(s);
       if (leader?.incomplete) {
-        note.explOrphans.push(trimText(s));
+        addOrphan(s);
         codeLike.push({ code: leader.badToken, paragraphIndex: i });
         last = null;
       } else if (leader) {
         const block = note.block;
         const par = withEquations(s);
-        const { hits, bad } = expand(leader, note.explHeadIndex, block, par);
+        const { hits, bad } = expand(leader, note.explHeadIndex, block);
         for (const code of bad) orphans.push({ code, leader: leader.leader, paragraphIndex: i });
         if (hits.length) {
           const attachment = leader.tokens.some((t) => t.rangeEnd || t.joinNext === 'range') ? 'range' : leader.tokens.length > 1 || leader.tokens.some((t) => t.extra.length) ? 'list' : 'code';
@@ -257,12 +287,12 @@ export function extractBookCommentary(paragraphs, rows) {
           attach(hits, par.text, leader.leader, attachment, warns);
           last = hits;
         } else {
-          note.explOrphans.push(trimText(s));
+          addOrphan(s);
           last = null;
         }
       } else if (codeLikeLead(s)) {
         // 코드처럼 보이지만 읽지 못한 문단은 앞 해설의 이어지는 문단으로 보지 않고 분리해 보존·보고한다.
-        note.explOrphans.push(trimText(s));
+        addOrphan(s);
         const lead = s.split(/\s/)[0];
         codeLike.push({ code: lead.slice(0, lead.lastIndexOf(']') + 1), paragraphIndex: i });
         last = null;
@@ -279,7 +309,7 @@ export function extractBookCommentary(paragraphs, rows) {
           if (par.warning) e.warnings.push(par.warning);
         }
       } else {
-        note.explOrphans.push(trimText(s));
+        addOrphan(s);
       }
     } else {
       const par = withEquations(s);
@@ -653,7 +683,8 @@ export function run({ rawDir, sources, standardsDoc, existingReport }) {
       byCourse,
       commentaryParagraphsWithoutCode: cm.notes.reduce((a, n) => a + n.explOrphans.length, 0),
       explanationNoneMarkers: cm.notes.filter((n) => n.explNone).length,
-      applicationNotes: cm.notes.filter((n) => n.consParagraphs.length).length,
+      applicationNotes: noteSeq,
+      applicationNotesWithConsiderations: cm.notes.filter((n) => n.consParagraphs.length).length,
       ambiguousHeadings: cm.ambiguous,
       contentTablesRead: cs.tables.length,
       contentTablesUnread: cs.unread.map((u) => ({
@@ -718,4 +749,5 @@ function main() {
   console.log(JSON.stringify(out.totals));
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) main();
+// 경로의 공백·한글은 import.meta.url 에서 퍼센트 인코딩되므로 문자열 비교 대신 URL 로 맞춘다.
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(resolve(process.argv[1]))).href) main();

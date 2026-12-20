@@ -1,12 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, mkdtempSync, writeFileSync, existsSync } from 'node:fs';
+import { readFileSync, mkdtempSync, writeFileSync, existsSync, cpSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import {
-  parseLeader, isDomainHeading, extractBookCommentary, parseContentTable, extractContentSystem, run,
+  parseLeader, codeLikeLead, isDomainHeading, extractBookCommentary, parseContentTable, extractContentSystem, run,
 } from '../scripts/kr2022/extract-commentary.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -448,6 +449,76 @@ test('Codex4-1: 이어지는 문단도 paragraphs 와 1:1 로 공유 관계를 �
     [true, ['b9:[9가01-01]', 'b9:[9가01-02]']],
     [false, ['b9:[9가01-01]', 'b9:[9가01-03]']],
   ]);
+});
+
+test('AGY1-1: parseLeader 는 다음 토큰이 유효할 때만 이음 상태와 위치를 확정한다', () => {
+  const a = parseLeader('[9가01-01][1단계] 이 문단 …');
+  assert.equal(a.tokens[0].joinNext, null);
+  assert.equal(a.leader, '[9가01-01]');
+  const b = parseLeader('[9가01-01], [1단계] 이 문단 …');
+  assert.equal(b.leader, '[9가01-01]', '딸린 쉼표를 leader 에 넣지 않는다');
+  assert.equal(b.tokens[0].joinNext, null);
+  const c = parseLeader('[9가01-01]~[1단계] 이 문단 …');
+  assert.equal(c.tokens[0].joinNext, null, '단일 코드를 range 로 만들지 않는다');
+  const d = parseLeader('[9가01-01], [[9가01-02] 둘째 …');
+  assert.deepEqual(d.tokens.map((t) => t.code), ['[9가01-01]', '[9가01-02]'], '뒤 토큰의 [[ 오기를 보정한다');
+  const e = parseLeader('[9가01-01], [9사(일사]11-01]에서는 …');
+  assert.equal(e.incomplete, true);
+  assert.equal(e.badToken, '[9사(일사]11-01]');
+  assert.equal(e.leader, '[9가01-01]');
+});
+
+test('AGY1-2: 별책별 applicationNotes 합계와 totals·산출물 길이가 같다', () => {
+  const sum = report.commentary.books.reduce((a, b) => a + b.applicationNotes, 0);
+  assert.equal(sum, report.commentary.totals.applicationNotes);
+  assert.equal(sum, commentary.applicationNotes.length);
+  for (const b of report.commentary.books) {
+    assert.equal(b.applicationNotes, commentary.applicationNotes.filter((n) => n.book === b.book).length, b.book);
+    assert.ok(b.applicationNotesWithConsiderations <= b.applicationNotes);
+  }
+});
+
+test('AGY1-3: explanationOrphans 도 수식 처리를 거친다', () => {
+  const P = ['(1) 영역', '[9가01-01] 문장이다.', '(가) 성취기준 해설', '이 영역에서는 {{EQ:times}} 가 쓰인다.', '[9가99-01]은 {{EQ:div}} 를 말한다.'];
+  const rows = [{ code: '[9가01-01]', index: 1, id: 'b9:[9가01-01]', book: '별책 9' }];
+  const r = extractBookCommentary(P, rows);
+  assert.deepEqual(r.notes[0].explOrphans, ['이 영역에서는 × 가 쓰인다.', '[9가99-01]은 ÷ 를 말한다.']);
+  assert.match(r.notes[0].warnings.join(), /수식/);
+});
+
+test('AGY1-4: 역순 범위와 시작 코드 없는 범위는 부분 연결하지 않고 미연결로 보고한다', () => {
+  const rows = ['01', '02', '03'].map((n, i) => ({ code: `[9가01-${n}]`, index: 1 + i, id: `b9:[9가01-${n}]`, book: '별책 9' }));
+  rows.push({ code: '[9가02-01]', index: 7, id: 'b9:[9가02-01]', book: '별책 9' });
+  const mk = (leaderLine) => extractBookCommentary(['(1) 영역', '[9가01-01] a.', '[9가01-02] b.', '[9가01-03] c.', '(가) 성취기준 해설', leaderLine, '(2) 다음', '[9가02-01] d.'], rows);
+  const rev = mk('[9가01-03]~[9가01-01] 역순 범위 해설이다.');
+  assert.equal(rev.byStandard.size, 0);
+  assert.ok(rev.orphans.length > 0, '역순 범위가 보고되어야 한다');
+  assert.equal(rev.notes[0].explOrphans.length, 1);
+  const rev2 = mk('[9가01-03∼01] 역순 접미 범위다.'.replace('03∼01', '03∼01'));
+  assert.equal(rev2.byStandard.size, 0);
+  const missing = mk('[9가09-01]~[9가01-03] 시작 코드가 없는 범위다.');
+  assert.equal(missing.byStandard.size, 0, '끝 코드에만 부분 연결되면 안 된다');
+  assert.ok(missing.orphans.some((o) => o.code === '[9가09-01]'));
+  assert.equal(missing.notes[0].explOrphans.length, 1);
+});
+
+test('AGY1-5: codeLikeLead 는 [1단계] 같은 일반 대괄호를 코드로 보지 않는다', () => {
+  assert.equal(codeLikeLead('[1단계] 이어지는 문단이다.'), false);
+  assert.equal(codeLikeLead('[1학년]은 …'), false);
+  assert.equal(codeLikeLead('[9사(일사]11-01]에서는 …'), true);
+  const P = ['(1) 영역', '[9가01-01] a.', '(가) 성취기준 해설', '[9가01-01]은 해설이다.', '[1단계] 이어지는 문단이다.'];
+  const r = extractBookCommentary(P, [{ code: '[9가01-01]', index: 1, id: 'b9:[9가01-01]', book: '별책 9' }]);
+  assert.deepEqual(r.byStandard.get('b9:[9가01-01]').paragraphs, ['[9가01-01]은 해설이다.', '[1단계] 이어지는 문단이다.']);
+  assert.equal(r.codeLike.length, 0);
+});
+
+test('AGY1-6: 공백·한글이 든 경로에서도 CLI 가 실행된다(조용히 건너뛰지 않는다)', () => {
+  const base = mkdtempSync(path.join(tmpdir(), 'kr2022-경로 '));
+  const dest = path.join(base, '한글 폴더');
+  cpSync(path.resolve(__dirname, '../scripts/kr2022'), dest, { recursive: true });
+  const r = spawnSync(process.execPath, [path.join(dest, 'extract-commentary.mjs')], { encoding: 'utf8' });
+  assert.notEqual(r.status, 0, '인자 없이 실행하면 --raw-dir 오류로 실패해야 한다(종료 코드 0 은 조용한 건너뜀)');
+  assert.match(r.stderr, /--raw-dir/);
 });
 
 test('AC-6: standards.json 은 이 작업 시점의 내용과 바이트 단위로 같다(sha256 고정)', () => {

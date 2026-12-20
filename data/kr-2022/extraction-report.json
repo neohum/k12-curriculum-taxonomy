@@ -288,6 +288,7 @@
         "commentaryParagraphsWithoutCode": 0,
         "explanationNoneMarkers": 0,
         "applicationNotes": 45,
+        "applicationNotesWithConsiderations": 45,
         "ambiguousHeadings": [],
         "contentTablesRead": 27,
         "contentTablesUnread": []
@@ -323,6 +324,7 @@
         "commentaryParagraphsWithoutCode": 0,
         "explanationNoneMarkers": 0,
         "applicationNotes": 29,
+        "applicationNotesWithConsiderations": 29,
         "ambiguousHeadings": [],
         "contentTablesRead": 25,
         "contentTablesUnread": []
@@ -422,6 +424,7 @@
         "commentaryParagraphsWithoutCode": 11,
         "explanationNoneMarkers": 0,
         "applicationNotes": 137,
+        "applicationNotesWithConsiderations": 137,
         "ambiguousHeadings": [],
         "contentTablesRead": 31,
         "contentTablesUnread": []
@@ -501,6 +504,7 @@
         "commentaryParagraphsWithoutCode": 0,
         "explanationNoneMarkers": 4,
         "applicationNotes": 69,
+        "applicationNotesWithConsiderations": 69,
         "ambiguousHeadings": [],
         "contentTablesRead": 19,
         "contentTablesUnread": []
@@ -596,6 +600,7 @@
         "commentaryParagraphsWithoutCode": 1,
         "explanationNoneMarkers": 0,
         "applicationNotes": 112,
+        "applicationNotesWithConsiderations": 112,
         "ambiguousHeadings": [],
         "contentTablesRead": 24,
         "contentTablesUnread": []
@@ -663,6 +668,7 @@
         "commentaryParagraphsWithoutCode": 4,
         "explanationNoneMarkers": 0,
         "applicationNotes": 54,
+        "applicationNotesWithConsiderations": 54,
         "ambiguousHeadings": [],
         "contentTablesRead": 50,
         "contentTablesUnread": []
@@ -710,6 +716,7 @@
         "commentaryParagraphsWithoutCode": 0,
         "explanationNoneMarkers": 0,
         "applicationNotes": 25,
+        "applicationNotesWithConsiderations": 25,
         "ambiguousHeadings": [],
         "contentTablesRead": 10,
         "contentTablesUnread": []
@@ -741,6 +748,7 @@
         "commentaryParagraphsWithoutCode": 0,
         "explanationNoneMarkers": 0,
         "applicationNotes": 18,
+        "applicationNotesWithConsiderations": 18,
         "ambiguousHeadings": [],
         "contentTablesRead": 12,
         "contentTablesUnread": []
@@ -772,6 +780,7 @@
         "commentaryParagraphsWithoutCode": 0,
         "explanationNoneMarkers": 0,
         "applicationNotes": 18,
+        "applicationNotesWithConsiderations": 18,
         "ambiguousHeadings": [],
         "contentTablesRead": 12,
         "contentTablesUnread": []
@@ -850,7 +859,8 @@
         },
         "commentaryParagraphsWithoutCode": 19,
         "explanationNoneMarkers": 0,
-        "applicationNotes": 30,
+        "applicationNotes": 31,
+        "applicationNotesWithConsiderations": 30,
         "ambiguousHeadings": [
           {
             "index": 3350,
@@ -883,6 +893,7 @@
         "commentaryParagraphsWithoutCode": 0,
         "explanationNoneMarkers": 1,
         "applicationNotes": 12,
+        "applicationNotesWithConsiderations": 12,
         "ambiguousHeadings": [],
         "contentTablesRead": 0,
         "contentTablesUnread": [
@@ -1077,6 +1088,7 @@
         "commentaryParagraphsWithoutCode": 1,
         "explanationNoneMarkers": 21,
         "applicationNotes": 136,
+        "applicationNotesWithConsiderations": 136,
         "ambiguousHeadings": [],
         "contentTablesRead": 136,
         "contentTablesUnread": []
@@ -1104,6 +1116,7 @@
         "commentaryParagraphsWithoutCode": 0,
         "explanationNoneMarkers": 0,
         "applicationNotes": 6,
+        "applicationNotesWithConsiderations": 6,
         "ambiguousHeadings": [],
         "contentTablesRead": 6,
         "contentTablesUnread": []
@@ -1131,6 +1144,7 @@
         "commentaryParagraphsWithoutCode": 0,
         "explanationNoneMarkers": 0,
         "applicationNotes": 13,
+        "applicationNotesWithConsiderations": 13,
         "ambiguousHeadings": [],
         "contentTablesRead": 13,
         "contentTablesUnread": []
@@ -1206,6 +1220,7 @@
         "commentaryParagraphsWithoutCode": 0,
         "explanationNoneMarkers": 1,
         "applicationNotes": 56,
+        "applicationNotesWithConsiderations": 56,
         "ambiguousHeadings": [],
         "contentTablesRead": 18,
         "contentTablesUnread": []
@@ -1273,6 +1288,7 @@
         "commentaryParagraphsWithoutCode": 1,
         "explanationNoneMarkers": 0,
         "applicationNotes": 36,
+        "applicationNotesWithConsiderations": 36,
         "ambiguousHeadings": [],
         "contentTablesRead": 13,
         "contentTablesUnread": []
@@ -1484,6 +1500,7 @@
         "commentaryParagraphsWithoutCode": 0,
         "explanationNoneMarkers": 0,
         "applicationNotes": 118,
+        "applicationNotesWithConsiderations": 118,
         "ambiguousHeadings": [],
         "contentTablesRead": 118,
         "contentTablesUnread": []
