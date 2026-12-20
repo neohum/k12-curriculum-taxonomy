@@ -552,6 +552,15 @@ test('이 계획이 쓰는 입력(해설 네 건)에는 미처리가 없다', ()
   }
 });
 
+test('Codex8-1: README 는 null 1,751개를 "추출 결과가 null 인 수"로 설명하고 원문에 해설이 없는 수로 단정하지 않는다', () => {
+  const readme = readFileSync(path.join(DIR, 'README.md'), 'utf8');
+  const n = report.commentary.totals.withoutCommentary.toLocaleString('en-US');
+  assert.equal(n, '1,751');
+  assert.ok(readme.includes(`추출 결과가 \`null\`인 성취기준은 ${n}개`), 'README 가 null 수를 추출 결과로 정의해야 한다');
+  assert.ok(!/\*\*해설 없음\*\*은 원문에 그 성취기준의 해설이 없다는 뜻/.test(readme), 'null 전부를 원문에 해설이 없는 것으로 설명하면 안 된다');
+  assert.ok(!/\*\*해설이 없으면 `null`\*\*/.test(readme), '필드 설명도 추출 결과 기준이어야 한다');
+});
+
 test('AC-6: standards.json 은 이 작업 시점의 내용과 바이트 단위로 같다(sha256 고정)', () => {
   const sha = createHash('sha256').update(readFileSync(path.join(DIR, 'standards.json'))).digest('hex');
   assert.equal(sha, 'be00482c5d292282c32784761c00c816b2ed1e98b998bb8ba77299b728dcc580');

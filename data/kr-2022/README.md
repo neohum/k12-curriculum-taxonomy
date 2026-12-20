@@ -59,7 +59,7 @@ node scripts/kr2022/extract-standards.mjs --raw-dir <sources.json의 파일을 �
 같은 원문(별책 HWP)의 "(가) 성취기준 해설"과 "(나) 성취기준 적용 시 고려 사항"입니다. 해설·고려 사항은 요약하거나 고쳐 쓰지 않았고 앞뒤 공백만 지웠습니다. 수식은 위 "수식" 절과 같은 방식입니다. 필드별 출처는 최상위 `fieldProvenance`·`fieldProvenanceNotes`에 있습니다.
 
 - `commentaries`: `standards.json`의 성취기준마다 정확히 한 줄(4,296줄, 같은 순서).
-  - `commentary`: 해설 문단 그대로(코드 표기 포함). **해설이 없으면 `null`**이고 문장을 만들어 채우지 않습니다.
+  - `commentary`: 해설 문단 그대로(코드 표기 포함). **뽑은 해설이 없으면 `null`**이고 문장을 만들어 채우지 않습니다(`null`은 "추출 결과 없음"이며 원문에 해설이 없다는 뜻이 아닐 수 있습니다. 아래 "알려진 한계" 참고).
   - `leader`: 문단 맨 앞의 코드 표기 그대로(예: `[4과09-01∼02]`). `attachment`는 코드 하나(`code`), 코드 나열(`list`), `∼`·`~` 범위(`range`), 섞임(`mixed`) 중 하나입니다. 하나의 문단이 여러 성취기준에 걸리면 같은 글이 각각에 붙고 `sharedWithStandardIds`에 대상이 적힙니다.
   - 연결은 해설 제목 바로 위 영역 목록 안에서만 코드로 합니다. 목록에 없는 코드(원문 오기)는 어느 성취기준에도 붙이지 않고 보고서의 `unlinkedCommentaryCodes`에 적으며, 문단은 `applicationNotes[].explanationOrphans`에 그대로 보존합니다. 같은 목록에 같은 코드가 두 번 나오는 별책 21 `[12스경02-02]`는 해설을 목록 순서로 붙였고, 해설이 `[12스경02-03]`이라 부르는 두 번째 항목(`b21:[12스경02-02]#2`)은 비어 있습니다.
 - `applicationNotes`: 영역 단위의 고려 사항(해설·고려 사항 안의 "(n) …" 짧은 문단은, 뒤에 성취기준 목록이 오지 않으면 제목이 아닌 본문으로 보존하고 `parseWarning`에 적습니다). `coversStandardIds`가 그 영역 목록의 성취기준이고, `paragraphs`가 문단입니다. 해설 자리에 "없음"만 있으면 `explanationNone: true`, 코드로 시작하지 않아 붙일 곳이 없는 해설 문단(영역 전체 설명 등)은 `explanationOrphans`에 있습니다.
@@ -86,8 +86,8 @@ node scripts/kr2022/extract-commentary.mjs --raw-dir <폴더>     # commentary.j
 
 ## 알려진 한계: 미처리와 해설 없음은 다르다
 
-- **해설 없음**은 원문에 그 성취기준의 해설이 없다는 뜻입니다. `commentary.json`에서 `commentary: null`이고, 1,751개입니다(별책별 수는 `extraction-report.json`의 `commentary.books`).
-- **미처리**는 원문에 있는데 뽑지 못한 것입니다. 해설 쪽은 코드 오기 때문에 어느 성취기준에도 연결하지 못한 해설 12건(`unlinkedCommentaryCodes`, 문단은 `explanationOrphans`에 그대로 있음)이고, 내용 체계 쪽은 읽지 못한 표 3개(별책 15, `content-system.json`의 `unreadTables`)입니다. 미처리 성취기준의 해설을 `null`로 둔 경우도 있어(예: `b21:[12스경02-02]#2`), `null`만으로는 둘을 가를 수 없으니 이 두 목록을 함께 보세요.
+- **추출 결과가 `null`인 성취기준은 1,751개**입니다(`commentary.json`의 `commentary: null`, 별책별 수는 `extraction-report.json`의 `commentary.books`). 이 수는 뽑은 해설이 없는 수일 뿐이며, 그중 원문에 해설이 정말 없는 성취기준의 수는 따로 확인하지 않았습니다. 원문에 해설이 없어서 `null`인 경우와 아래 미처리 때문에 `null`인 경우가 섞여 있습니다.
+- **미처리**는 원문에 있는데 뽑지 못한 것입니다(원문에 해설이 없는 것과 다릅니다). 해설 쪽은 코드 오기 때문에 어느 성취기준에도 연결하지 못한 해설 12건(`unlinkedCommentaryCodes`, 문단은 `explanationOrphans`에 그대로 있음)이고, 내용 체계 쪽은 읽지 못한 표 3개(별책 15, `content-system.json`의 `unreadTables`)입니다. 미처리 성취기준의 해설을 `null`로 둔 경우도 있어(예: `b21:[12스경02-02]#2`), `null`만으로는 둘을 가를 수 없으니 이 두 목록을 함께 보세요.
 - 이 수(해설 12건, 표 3개, 읽은 표 541개)는 `tests/kr2022-commentary.test.mjs`가 고정합니다. 수가 늘어나면 시험이 실패하고, 줄어도 실패하므로 이 절을 함께 고쳐야 합니다.
 
 ## 저작권과 이용 조건
