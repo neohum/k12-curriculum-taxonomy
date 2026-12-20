@@ -15,11 +15,11 @@
 // - 수식 개체는 한컴 수식 스크립트로만 존재한다. 한 글자 변수(x, y=x 등)와 times/div 만 평문으로
 //   옮기고, 나머지는 {{EQ:스크립트}} 로 남긴다. 어느 경우든 parseWarning 에 적는다.
 // - 코드 표기의 대시 변형(–, −)은 '-'로 정규화하고 parseWarning 에 원래 표기를 적는다.
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, realpathSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { hwpParagraphs } from './lib/hwp5.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -41,9 +41,9 @@ function parseArgs(argv) {
   return args;
 }
 
-const sha256 = (buf) => createHash('sha256').update(buf).digest('hex');
+export const sha256 = (buf) => createHash('sha256').update(buf).digest('hex');
 
-function loadVerified(rawDir, file) {
+export function loadVerified(rawDir, file) {
   const buf = readFileSync(join(rawDir, file.fileName));
   const got = sha256(buf);
   if (got !== file.sha256) throw new Error(`sha256 mismatch for ${file.fileName}: expected ${file.sha256}, got ${got}`);
@@ -55,10 +55,10 @@ function loadVerified(rawDir, file) {
 // (예: [10공수1-01-01], [12미적Ⅰ-02-03], [9사(지리)01-01]).
 const DASH = '[-–−‐]';
 // 원문에 여는 대괄호가 빠진 경우가 있어(별책 22 '12연몸02-04] …') '['는 선택으로 받고 경고를 남긴다.
-const CODE_AT_START = new RegExp(`^\\[?(\\d{1,2})([^\\[\\]\\s\\d–−‐-][^\\[\\]\\s]*?)${DASH}?(\\d{2})${DASH}(\\d{2})\\](?=\\s)`);
+export const CODE_AT_START = new RegExp(`^\\[?(\\d{1,2})([^\\[\\]\\s\\d–−‐-][^\\[\\]\\s]*?)${DASH}?(\\d{2})${DASH}(\\d{2})\\](?=\\s)`);
 export const CODE_FORMAT = /^\[(2|4|6|9|10|12)[^\[\]\s\d-][^\[\]\s]*?-?\d{2}-\d{2}\]$/;
 
-function normalizeCode(raw) {
+export function normalizeCode(raw) {
   return (raw.startsWith('[') ? raw : `[${raw}`).replace(/[–−‐]/g, '-');
 }
 
@@ -70,8 +70,8 @@ function schoolLevelOf(grade) {
 }
 
 // ---- 수식 ----------------------------------------------------------------
-const EQ = /\{\{EQ:([\s\S]*?)\}\}/g;
-function renderEquations(text) {
+export const EQ = /\{\{EQ:([\s\S]*?)\}\}/g;
+export function renderEquations(text) {
   const notes = [];
   const out = text.replace(EQ, (m, script) => {
     const s = script.replace(/[`~\s]/g, '');
@@ -135,9 +135,9 @@ function locateInPdf(pagesSquashed, code, textNoEq) {
 }
 
 // ---- 구조 추적 ------------------------------------------------------------
-const GRADE_HEADING = /^\[(초등학교|중학교|고등학교)\s*([0-9]\s*[~∼]\s*[0-9]\s*학년)?[^\]]*\]$/;
-const DOMAIN_HEADING = /^\((\d{1,2})\)\s*(.+)$/;
-const SECTION_RESET = /^(\d\.\s|가\.\s*내용 체계|다\.\s)/;
+export const GRADE_HEADING = /^\[(초등학교|중학교|고등학교)\s*([0-9]\s*[~∼]\s*[0-9]\s*학년)?[^\]]*\]$/;
+export const DOMAIN_HEADING = /^\((\d{1,2})\)\s*(.+)$/;
+export const SECTION_RESET = /^(\d\.\s|가\.\s*내용 체계|다\.\s)/;
 const EXPL_HEADING = /^\((가|나|다)\)\s*성취기준/;
 const COURSE_PREFIX = /^(일반 선택|진로 선택|융합 선택|공통)( 과목)?\s*[-–]\s*/;
 
@@ -369,4 +369,5 @@ function main() {
   console.log(JSON.stringify(report.totals));
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) main();
+// 경로의 공백·한글은 import.meta.url 에서 퍼센트 인코딩되므로 문자열 비교 대신 URL 로 맞춘다.
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(resolve(process.argv[1]))).href) main();

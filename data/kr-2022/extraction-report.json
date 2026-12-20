@@ -225,5 +225,1352 @@
     "parseWarnings": 23,
     "pageUnknown": 0,
     "codesWithConflict": 12
+  },
+  "commentary": {
+    "generatedBy": "scripts/kr2022/extract-commentary.mjs",
+    "books": [
+      {
+        "book": "별책 5",
+        "subject": "국어",
+        "standards": 257,
+        "withCommentary": 153,
+        "withoutCommentary": 104,
+        "byCourse": {
+          "국어": {
+            "with": 83,
+            "without": 55
+          },
+          "공통국어1": {
+            "with": 10,
+            "without": 4
+          },
+          "공통국어2": {
+            "with": 10,
+            "without": 5
+          },
+          "화법과 언어": {
+            "with": 8,
+            "without": 7
+          },
+          "독서와 작문": {
+            "with": 8,
+            "without": 7
+          },
+          "문학": {
+            "with": 6,
+            "without": 6
+          },
+          "주제 탐구 독서": {
+            "with": 4,
+            "without": 3
+          },
+          "문학과 영상": {
+            "with": 6,
+            "without": 4
+          },
+          "직무 의사소통": {
+            "with": 5,
+            "without": 5
+          },
+          "독서 토론과 글쓰기": {
+            "with": 4,
+            "without": 3
+          },
+          "매체 의사소통": {
+            "with": 5,
+            "without": 2
+          },
+          "언어생활 탐구": {
+            "with": 4,
+            "without": 3
+          }
+        },
+        "commentaryParagraphsWithoutCode": 0,
+        "explanationNoneMarkers": 0,
+        "applicationNotes": 45,
+        "applicationNotesWithConsiderations": 45,
+        "ambiguousHeadings": [],
+        "contentTablesRead": 27,
+        "contentTablesUnread": []
+      },
+      {
+        "book": "별책 6",
+        "subject": "도덕",
+        "standards": 103,
+        "withCommentary": 41,
+        "withoutCommentary": 62,
+        "byCourse": {
+          "도덕": {
+            "with": 13,
+            "without": 33
+          },
+          "현대사회와 윤리": {
+            "with": 6,
+            "without": 11
+          },
+          "윤리와 사상": {
+            "with": 4,
+            "without": 11
+          },
+          "인문학과 윤리": {
+            "with": 12,
+            "without": 0
+          },
+          "윤리문제 탐구": {
+            "with": 6,
+            "without": 7
+          }
+        },
+        "commentaryParagraphsWithoutCode": 0,
+        "explanationNoneMarkers": 0,
+        "applicationNotes": 29,
+        "applicationNotesWithConsiderations": 29,
+        "ambiguousHeadings": [],
+        "contentTablesRead": 25,
+        "contentTablesUnread": []
+      },
+      {
+        "book": "별책 7",
+        "subject": "사회",
+        "standards": 414,
+        "withCommentary": 362,
+        "withoutCommentary": 52,
+        "byCourse": {
+          "사회": {
+            "with": 120,
+            "without": 3
+          },
+          "역사": {
+            "with": 22,
+            "without": 18
+          },
+          "한국사1": {
+            "with": 11,
+            "without": 2
+          },
+          "한국사2": {
+            "with": 6,
+            "without": 7
+          },
+          "통합사회1": {
+            "with": 14,
+            "without": 0
+          },
+          "통합사회2": {
+            "with": 16,
+            "without": 0
+          },
+          "세계시민과 지리": {
+            "with": 13,
+            "without": 0
+          },
+          "세계사": {
+            "with": 11,
+            "without": 2
+          },
+          "사회와 문화": {
+            "with": 10,
+            "without": 5
+          },
+          "한국지리 탐구": {
+            "with": 15,
+            "without": 0
+          },
+          "도시의 미래 탐구": {
+            "with": 12,
+            "without": 0
+          },
+          "동아시아 역사 기행": {
+            "with": 8,
+            "without": 4
+          },
+          "정치": {
+            "with": 8,
+            "without": 8
+          },
+          "법과 사회": {
+            "with": 13,
+            "without": 0
+          },
+          "경제": {
+            "with": 11,
+            "without": 1
+          },
+          "국제 관계의 이해": {
+            "with": 12,
+            "without": 0
+          },
+          "여행지리": {
+            "with": 12,
+            "without": 0
+          },
+          "역사로 탐구하는 현대 세계": {
+            "with": 14,
+            "without": 0
+          },
+          "사회문제 탐구": {
+            "with": 10,
+            "without": 2
+          },
+          "금융과 경제생활": {
+            "with": 12,
+            "without": 0
+          },
+          "기후변화와 지속가능한 세계": {
+            "with": 12,
+            "without": 0
+          }
+        },
+        "commentaryParagraphsWithoutCode": 11,
+        "explanationNoneMarkers": 0,
+        "applicationNotes": 137,
+        "applicationNotesWithConsiderations": 137,
+        "ambiguousHeadings": [],
+        "contentTablesRead": 31,
+        "contentTablesUnread": []
+      },
+      {
+        "book": "별책 8",
+        "subject": "수학",
+        "standards": 435,
+        "withCommentary": 194,
+        "withoutCommentary": 241,
+        "byCourse": {
+          "수학": {
+            "with": 60,
+            "without": 121
+          },
+          "공통수학1": {
+            "with": 6,
+            "without": 13
+          },
+          "공통수학2": {
+            "with": 7,
+            "without": 13
+          },
+          "기본수학1": {
+            "with": 9,
+            "without": 8
+          },
+          "기본수학2": {
+            "with": 6,
+            "without": 11
+          },
+          "대수": {
+            "with": 7,
+            "without": 11
+          },
+          "미적분Ⅰ": {
+            "with": 5,
+            "without": 15
+          },
+          "확률과 통계": {
+            "with": 6,
+            "without": 10
+          },
+          "미적분Ⅱ": {
+            "with": 3,
+            "without": 20
+          },
+          "기하": {
+            "with": 5,
+            "without": 9
+          },
+          "경제 수학": {
+            "with": 8,
+            "without": 10
+          },
+          "인공지능 수학": {
+            "with": 15,
+            "without": 0
+          },
+          "직무 수학": {
+            "with": 18,
+            "without": 0
+          },
+          "수학과 문화": {
+            "with": 16,
+            "without": 0
+          },
+          "실용 통계": {
+            "with": 13,
+            "without": 0
+          },
+          "수학과제 탐구": {
+            "with": 10,
+            "without": 0
+          }
+        },
+        "commentaryParagraphsWithoutCode": 0,
+        "explanationNoneMarkers": 4,
+        "applicationNotes": 69,
+        "applicationNotesWithConsiderations": 69,
+        "ambiguousHeadings": [],
+        "contentTablesRead": 19,
+        "contentTablesUnread": []
+      },
+      {
+        "book": "별책 9",
+        "subject": "과학",
+        "standards": 473,
+        "withCommentary": 302,
+        "withoutCommentary": 171,
+        "byCourse": {
+          "과학": {
+            "with": 126,
+            "without": 63
+          },
+          "통합과학1": {
+            "with": 15,
+            "without": 1
+          },
+          "통합과학2": {
+            "with": 9,
+            "without": 6
+          },
+          "과학탐구실험1": {
+            "with": 4,
+            "without": 2
+          },
+          "과학탐구실험2": {
+            "with": 5,
+            "without": 1
+          },
+          "물리학": {
+            "with": 11,
+            "without": 7
+          },
+          "화학": {
+            "with": 7,
+            "without": 8
+          },
+          "생명과학": {
+            "with": 13,
+            "without": 6
+          },
+          "지구과학": {
+            "with": 12,
+            "without": 4
+          },
+          "역학과 에너지": {
+            "with": 10,
+            "without": 6
+          },
+          "전자기와 양자": {
+            "with": 11,
+            "without": 6
+          },
+          "물질과 에너지": {
+            "with": 5,
+            "without": 9
+          },
+          "화학 반응의 세계": {
+            "with": 7,
+            "without": 7
+          },
+          "세포와 물질대사": {
+            "with": 13,
+            "without": 5
+          },
+          "생물의 유전": {
+            "with": 10,
+            "without": 7
+          },
+          "지구시스템과학": {
+            "with": 14,
+            "without": 1
+          },
+          "행성우주과학": {
+            "with": 15,
+            "without": 0
+          },
+          "과학의 역사와 문화": {
+            "with": 6,
+            "without": 11
+          },
+          "기후변화와 환경생태": {
+            "with": 5,
+            "without": 10
+          },
+          "융합과학 탐구": {
+            "with": 4,
+            "without": 11
+          }
+        },
+        "commentaryParagraphsWithoutCode": 1,
+        "explanationNoneMarkers": 0,
+        "applicationNotes": 112,
+        "applicationNotesWithConsiderations": 112,
+        "ambiguousHeadings": [],
+        "contentTablesRead": 24,
+        "contentTablesUnread": []
+      },
+      {
+        "book": "별책 10",
+        "subject": "실과(기술·가정)/정보",
+        "standards": 320,
+        "withCommentary": 189,
+        "withoutCommentary": 131,
+        "byCourse": {
+          "실과": {
+            "with": 21,
+            "without": 18
+          },
+          "기술·가정": {
+            "with": 31,
+            "without": 21
+          },
+          "기술⋅가정": {
+            "with": 28,
+            "without": 2
+          },
+          "로봇과 공학세계": {
+            "with": 13,
+            "without": 4
+          },
+          "생활과학 탐구": {
+            "with": 8,
+            "without": 6
+          },
+          "창의 공학 설계": {
+            "with": 7,
+            "without": 10
+          },
+          "지식 재산 일반": {
+            "with": 9,
+            "without": 8
+          },
+          "아동발달과 부모": {
+            "with": 12,
+            "without": 3
+          },
+          "생애 설계와 자립": {
+            "with": 10,
+            "without": 4
+          },
+          "정보": {
+            "with": 22,
+            "without": 26
+          },
+          "인공지능 기초": {
+            "with": 10,
+            "without": 9
+          },
+          "데이터 과학": {
+            "with": 9,
+            "without": 10
+          },
+          "소프트웨어와 생활": {
+            "with": 9,
+            "without": 10
+          }
+        },
+        "commentaryParagraphsWithoutCode": 4,
+        "explanationNoneMarkers": 0,
+        "applicationNotes": 54,
+        "applicationNotesWithConsiderations": 54,
+        "ambiguousHeadings": [],
+        "contentTablesRead": 50,
+        "contentTablesUnread": []
+      },
+      {
+        "book": "별책 11",
+        "subject": "체육",
+        "standards": 148,
+        "withCommentary": 148,
+        "withoutCommentary": 0,
+        "byCourse": {
+          "체육": {
+            "with": 100,
+            "without": 0
+          },
+          "체육1": {
+            "with": 9,
+            "without": 0
+          },
+          "체육2": {
+            "with": 9,
+            "without": 0
+          },
+          "운동과 건강": {
+            "with": 6,
+            "without": 0
+          },
+          "스포츠 문화": {
+            "with": 6,
+            "without": 0
+          },
+          "스포츠 과학": {
+            "with": 6,
+            "without": 0
+          },
+          "스포츠 생활1": {
+            "with": 6,
+            "without": 0
+          },
+          "스포츠 생활2": {
+            "with": 6,
+            "without": 0
+          }
+        },
+        "commentaryParagraphsWithoutCode": 0,
+        "explanationNoneMarkers": 0,
+        "applicationNotes": 25,
+        "applicationNotesWithConsiderations": 25,
+        "ambiguousHeadings": [],
+        "contentTablesRead": 10,
+        "contentTablesUnread": []
+      },
+      {
+        "book": "별책 12",
+        "subject": "음악",
+        "standards": 76,
+        "withCommentary": 74,
+        "withoutCommentary": 2,
+        "byCourse": {
+          "음악": {
+            "with": 50,
+            "without": 2
+          },
+          "음악 연주와 창작": {
+            "with": 8,
+            "without": 0
+          },
+          "음악 감상과 비평": {
+            "with": 8,
+            "without": 0
+          },
+          "음악과 미디어": {
+            "with": 8,
+            "without": 0
+          }
+        },
+        "commentaryParagraphsWithoutCode": 0,
+        "explanationNoneMarkers": 0,
+        "applicationNotes": 18,
+        "applicationNotesWithConsiderations": 18,
+        "ambiguousHeadings": [],
+        "contentTablesRead": 12,
+        "contentTablesUnread": []
+      },
+      {
+        "book": "별책 13",
+        "subject": "미술",
+        "standards": 75,
+        "withCommentary": 31,
+        "withoutCommentary": 44,
+        "byCourse": {
+          "미술": {
+            "with": 20,
+            "without": 31
+          },
+          "미술 창작": {
+            "with": 4,
+            "without": 4
+          },
+          "미술 감상과 비평": {
+            "with": 3,
+            "without": 5
+          },
+          "미술과 매체": {
+            "with": 4,
+            "without": 4
+          }
+        },
+        "commentaryParagraphsWithoutCode": 0,
+        "explanationNoneMarkers": 0,
+        "applicationNotes": 18,
+        "applicationNotesWithConsiderations": 18,
+        "ambiguousHeadings": [],
+        "contentTablesRead": 12,
+        "contentTablesUnread": []
+      },
+      {
+        "book": "별책 14",
+        "subject": "영어",
+        "standards": 270,
+        "withCommentary": 152,
+        "withoutCommentary": 118,
+        "byCourse": {
+          "영어": {
+            "with": 29,
+            "without": 32
+          },
+          "공통영어1": {
+            "with": 9,
+            "without": 7
+          },
+          "공통영어2": {
+            "with": 3,
+            "without": 14
+          },
+          "기본영어1": {
+            "with": 7,
+            "without": 9
+          },
+          "기본영어2": {
+            "with": 6,
+            "without": 10
+          },
+          "영어 I": {
+            "with": 10,
+            "without": 6
+          },
+          "영어 Ⅱ": {
+            "with": 10,
+            "without": 7
+          },
+          "영어 독해와 작문": {
+            "with": 10,
+            "without": 7
+          },
+          "직무 영어": {
+            "with": 7,
+            "without": 1
+          },
+          "영어 발표와 토론": {
+            "with": 9,
+            "without": 7
+          },
+          "심화 영어": {
+            "with": 11,
+            "without": 5
+          },
+          "영미 문학 읽기": {
+            "with": 6,
+            "without": 2
+          },
+          "심화 영어 독해와 작문": {
+            "with": 11,
+            "without": 6
+          },
+          "실생활 영어 회화": {
+            "with": 6,
+            "without": 3
+          },
+          "미디어 영어": {
+            "with": 10,
+            "without": 0
+          },
+          "세계 문화와 영어": {
+            "with": 8,
+            "without": 2
+          }
+        },
+        "commentaryParagraphsWithoutCode": 19,
+        "explanationNoneMarkers": 0,
+        "applicationNotes": 31,
+        "applicationNotesWithConsiderations": 30,
+        "ambiguousHeadings": [
+          {
+            "index": 3350,
+            "text": "(2) 성취기준 적용 시 고려사항"
+          }
+        ],
+        "contentTablesRead": 27,
+        "contentTablesUnread": []
+      },
+      {
+        "book": "별책 15",
+        "subject": "바른 생활, 슬기로운 생활, 즐거운 생활",
+        "standards": 48,
+        "withCommentary": 21,
+        "withoutCommentary": 27,
+        "byCourse": {
+          "바른 생활": {
+            "with": 7,
+            "without": 9
+          },
+          "슬기로운 생활": {
+            "with": 7,
+            "without": 9
+          },
+          "즐거운 생활": {
+            "with": 7,
+            "without": 9
+          }
+        },
+        "commentaryParagraphsWithoutCode": 0,
+        "explanationNoneMarkers": 1,
+        "applicationNotes": 12,
+        "applicationNotesWithConsiderations": 12,
+        "ambiguousHeadings": [],
+        "contentTablesRead": 0,
+        "contentTablesUnread": [
+          {
+            "id": "b15:cs0001",
+            "heading": "가. 내용 체계",
+            "areaName": null,
+            "reason": "\"핵심 아이디어\"로 시작하지 않는 표(내용 체계와 다른 배치)"
+          },
+          {
+            "id": "b15:cs0002",
+            "heading": "가. 내용 체계",
+            "areaName": null,
+            "reason": "\"핵심 아이디어\"로 시작하지 않는 표(내용 체계와 다른 배치)"
+          },
+          {
+            "id": "b15:cs0003",
+            "heading": "가. 내용 체계",
+            "areaName": null,
+            "reason": "\"핵심 아이디어\"로 시작하지 않는 표(내용 체계와 다른 배치)"
+          }
+        ]
+      },
+      {
+        "book": "별책 16",
+        "subject": "제2외국어",
+        "standards": 607,
+        "withCommentary": 184,
+        "withoutCommentary": 423,
+        "byCourse": {
+          "생활 독일어": {
+            "with": 3,
+            "without": 13
+          },
+          "생활 프랑스어": {
+            "with": 5,
+            "without": 11
+          },
+          "생활 스페인어": {
+            "with": 5,
+            "without": 13
+          },
+          "생활 중국어": {
+            "with": 6,
+            "without": 11
+          },
+          "생활 일본어": {
+            "with": 9,
+            "without": 9
+          },
+          "생활 러시아어": {
+            "with": 4,
+            "without": 11
+          },
+          "생활 아랍어": {
+            "with": 6,
+            "without": 10
+          },
+          "생활 베트남어": {
+            "with": 6,
+            "without": 12
+          },
+          "독일어": {
+            "with": 4,
+            "without": 14
+          },
+          "심화 독일어": {
+            "with": 4,
+            "without": 14
+          },
+          "독일어 회화": {
+            "with": 4,
+            "without": 6
+          },
+          "독일어권 문화": {
+            "with": 4,
+            "without": 3
+          },
+          "프랑스어": {
+            "with": 6,
+            "without": 13
+          },
+          "심화 프랑스어": {
+            "with": 4,
+            "without": 16
+          },
+          "프랑스어 회화": {
+            "with": 1,
+            "without": 10
+          },
+          "프랑스어권 문화": {
+            "with": 3,
+            "without": 4
+          },
+          "스페인어": {
+            "with": 6,
+            "without": 16
+          },
+          "심화 스페인어": {
+            "with": 5,
+            "without": 16
+          },
+          "스페인어 회화": {
+            "with": 1,
+            "without": 9
+          },
+          "스페인어권 문화": {
+            "with": 2,
+            "without": 5
+          },
+          "중국어": {
+            "with": 6,
+            "without": 15
+          },
+          "심화 중국어": {
+            "with": 6,
+            "without": 16
+          },
+          "중국어 회화": {
+            "with": 2,
+            "without": 9
+          },
+          "중국 문화": {
+            "with": 2,
+            "without": 5
+          },
+          "일본어": {
+            "with": 12,
+            "without": 10
+          },
+          "심화 일본어": {
+            "with": 12,
+            "without": 10
+          },
+          "일본어 회화": {
+            "with": 1,
+            "without": 10
+          },
+          "일본 문화": {
+            "with": 7,
+            "without": 1
+          },
+          "러시아어": {
+            "with": 4,
+            "without": 15
+          },
+          "심화 러시아어": {
+            "with": 4,
+            "without": 15
+          },
+          "러시아어 회화": {
+            "with": 2,
+            "without": 8
+          },
+          "러시아 문화": {
+            "with": 2,
+            "without": 5
+          },
+          "아랍어": {
+            "with": 5,
+            "without": 15
+          },
+          "심화 아랍어": {
+            "with": 6,
+            "without": 19
+          },
+          "아랍어 회화": {
+            "with": 2,
+            "without": 11
+          },
+          "아랍 문화": {
+            "with": 2,
+            "without": 6
+          },
+          "베트남어": {
+            "with": 6,
+            "without": 15
+          },
+          "심화 베트남어": {
+            "with": 7,
+            "without": 13
+          },
+          "베트남어 회화": {
+            "with": 4,
+            "without": 6
+          },
+          "베트남 문화": {
+            "with": 4,
+            "without": 3
+          }
+        },
+        "commentaryParagraphsWithoutCode": 1,
+        "explanationNoneMarkers": 21,
+        "applicationNotes": 136,
+        "applicationNotesWithConsiderations": 136,
+        "ambiguousHeadings": [],
+        "contentTablesRead": 136,
+        "contentTablesUnread": []
+      },
+      {
+        "book": "별책 17",
+        "subject": "한문",
+        "standards": 45,
+        "withCommentary": 25,
+        "withoutCommentary": 20,
+        "byCourse": {
+          "한문": {
+            "with": 11,
+            "without": 15
+          },
+          "한문 고전 읽기": {
+            "with": 7,
+            "without": 2
+          },
+          "언어생활과 한자": {
+            "with": 7,
+            "without": 3
+          }
+        },
+        "commentaryParagraphsWithoutCode": 0,
+        "explanationNoneMarkers": 0,
+        "applicationNotes": 6,
+        "applicationNotesWithConsiderations": 6,
+        "ambiguousHeadings": [],
+        "contentTablesRead": 6,
+        "contentTablesUnread": []
+      },
+      {
+        "book": "별책 18",
+        "subject": "중학교 선택 교과",
+        "standards": 59,
+        "withCommentary": 46,
+        "withoutCommentary": 13,
+        "byCourse": {
+          "환경": {
+            "with": 11,
+            "without": 8
+          },
+          "보건": {
+            "with": 22,
+            "without": 4
+          },
+          "진로와 직업": {
+            "with": 13,
+            "without": 1
+          }
+        },
+        "commentaryParagraphsWithoutCode": 0,
+        "explanationNoneMarkers": 0,
+        "applicationNotes": 13,
+        "applicationNotesWithConsiderations": 13,
+        "ambiguousHeadings": [],
+        "contentTablesRead": 13,
+        "contentTablesUnread": []
+      },
+      {
+        "book": "별책 20",
+        "subject": "과학 계열 선택 과목",
+        "standards": 389,
+        "withCommentary": 140,
+        "withoutCommentary": 249,
+        "byCourse": {
+          "전문 수학": {
+            "with": 9,
+            "without": 15
+          },
+          "이산 수학": {
+            "with": 7,
+            "without": 14
+          },
+          "고급 대수": {
+            "with": 7,
+            "without": 13
+          },
+          "고급 미적분": {
+            "with": 5,
+            "without": 17
+          },
+          "고급 기하": {
+            "with": 11,
+            "without": 7
+          },
+          "고급 물리학": {
+            "with": 12,
+            "without": 10
+          },
+          "고급 화학": {
+            "with": 9,
+            "without": 24
+          },
+          "고급 생명과학": {
+            "with": 17,
+            "without": 4
+          },
+          "고급 지구과학": {
+            "with": 10,
+            "without": 23
+          },
+          "과학과제 연구": {
+            "with": 5,
+            "without": 7
+          },
+          "정보과학": {
+            "with": 7,
+            "without": 11
+          },
+          "물리학 실험": {
+            "with": 11,
+            "without": 24
+          },
+          "화학 실험": {
+            "with": 6,
+            "without": 26
+          },
+          "생명과학 실험": {
+            "with": 14,
+            "without": 26
+          },
+          "지구과학 실험": {
+            "with": 10,
+            "without": 28
+          }
+        },
+        "commentaryParagraphsWithoutCode": 0,
+        "explanationNoneMarkers": 1,
+        "applicationNotes": 56,
+        "applicationNotesWithConsiderations": 56,
+        "ambiguousHeadings": [],
+        "contentTablesRead": 18,
+        "contentTablesUnread": []
+      },
+      {
+        "book": "별책 21",
+        "subject": "체육 계열 선택 과목",
+        "standards": 91,
+        "withCommentary": 90,
+        "withoutCommentary": 1,
+        "byCourse": {
+          "스포츠 개론": {
+            "with": 7,
+            "without": 0
+          },
+          "육상": {
+            "with": 8,
+            "without": 0
+          },
+          "체조": {
+            "with": 8,
+            "without": 0
+          },
+          "수상 스포츠": {
+            "with": 8,
+            "without": 0
+          },
+          "기초 체육 전공 실기": {
+            "with": 6,
+            "without": 0
+          },
+          "심화 체육 전공 실기": {
+            "with": 6,
+            "without": 0
+          },
+          "고급 체육 전공 실기": {
+            "with": 6,
+            "without": 0
+          },
+          "스포츠 경기 체력": {
+            "with": 6,
+            "without": 0
+          },
+          "스포츠 경기 기술": {
+            "with": 6,
+            "without": 0
+          },
+          "스포츠 경기 분석": {
+            "with": 6,
+            "without": 0
+          },
+          "스포츠 교육": {
+            "with": 8,
+            "without": 0
+          },
+          "스포츠 생리의학": {
+            "with": 8,
+            "without": 0
+          },
+          "스포츠 행정 및 경영": {
+            "with": 7,
+            "without": 1
+          }
+        },
+        "commentaryParagraphsWithoutCode": 1,
+        "explanationNoneMarkers": 0,
+        "applicationNotes": 36,
+        "applicationNotesWithConsiderations": 36,
+        "ambiguousHeadings": [],
+        "contentTablesRead": 13,
+        "contentTablesUnread": []
+      },
+      {
+        "book": "별책 22",
+        "subject": "예술 계열 선택 교과",
+        "standards": 486,
+        "withCommentary": 393,
+        "withoutCommentary": 93,
+        "byCourse": {
+          "음악 이론": {
+            "with": 8,
+            "without": 0
+          },
+          "음악사": {
+            "with": 8,
+            "without": 0
+          },
+          "시창 · 청음": {
+            "with": 8,
+            "without": 0
+          },
+          "음악 전공 실기": {
+            "with": 8,
+            "without": 0
+          },
+          "합창 · 합주": {
+            "with": 8,
+            "without": 0
+          },
+          "음악 공연 실습": {
+            "with": 8,
+            "without": 0
+          },
+          "음악과 문화": {
+            "with": 8,
+            "without": 0
+          },
+          "미술 이론": {
+            "with": 5,
+            "without": 9
+          },
+          "드로잉": {
+            "with": 3,
+            "without": 7
+          },
+          "미술사": {
+            "with": 7,
+            "without": 3
+          },
+          "미술 전공 실기": {
+            "with": 6,
+            "without": 6
+          },
+          "조형 탐구": {
+            "with": 3,
+            "without": 8
+          },
+          "미술 매체 탐구": {
+            "with": 6,
+            "without": 4
+          },
+          "미술과 사회": {
+            "with": 5,
+            "without": 5
+          },
+          "무용의 이해": {
+            "with": 5,
+            "without": 2
+          },
+          "무용과 몸": {
+            "with": 5,
+            "without": 2
+          },
+          "무용 기초 실기": {
+            "with": 7,
+            "without": 0
+          },
+          "무용 전공 실기": {
+            "with": 8,
+            "without": 0
+          },
+          "안무": {
+            "with": 8,
+            "without": 0
+          },
+          "무용 제작 실습": {
+            "with": 8,
+            "without": 0
+          },
+          "무용 감상과 비평": {
+            "with": 6,
+            "without": 0
+          },
+          "무용과 매체": {
+            "with": 5,
+            "without": 2
+          },
+          "문예 창작의 이해": {
+            "with": 4,
+            "without": 6
+          },
+          "문장론": {
+            "with": 4,
+            "without": 6
+          },
+          "문학 감상과 비평": {
+            "with": 5,
+            "without": 5
+          },
+          "시 창작": {
+            "with": 6,
+            "without": 4
+          },
+          "소설 창작": {
+            "with": 6,
+            "without": 4
+          },
+          "극 창작": {
+            "with": 7,
+            "without": 3
+          },
+          "문학과 매체": {
+            "with": 6,
+            "without": 4
+          },
+          "연극": {
+            "with": 11,
+            "without": 2
+          },
+          "연극과 몸": {
+            "with": 12,
+            "without": 0
+          },
+          "연극과 말": {
+            "with": 11,
+            "without": 2
+          },
+          "연기": {
+            "with": 15,
+            "without": 0
+          },
+          "무대미술과 기술": {
+            "with": 15,
+            "without": 5
+          },
+          "연극 제작 실습": {
+            "with": 14,
+            "without": 0
+          },
+          "연극 감상과 비평": {
+            "with": 12,
+            "without": 0
+          },
+          "연극과 삶": {
+            "with": 12,
+            "without": 0
+          },
+          "영화의 이해": {
+            "with": 14,
+            "without": 1
+          },
+          "촬영·조명": {
+            "with": 10,
+            "without": 0
+          },
+          "편집·사운드": {
+            "with": 10,
+            "without": 0
+          },
+          "영화 제작 실습": {
+            "with": 12,
+            "without": 0
+          },
+          "영화 감상과 비평": {
+            "with": 9,
+            "without": 0
+          },
+          "영화와 삶": {
+            "with": 8,
+            "without": 0
+          },
+          "사진의 이해": {
+            "with": 8,
+            "without": 1
+          },
+          "사진 촬영": {
+            "with": 10,
+            "without": 0
+          },
+          "사진 표현 기법": {
+            "with": 8,
+            "without": 0
+          },
+          "영상 제작의 이해": {
+            "with": 6,
+            "without": 2
+          },
+          "사진 감상과 비평": {
+            "with": 7,
+            "without": 0
+          },
+          "사진과 삶": {
+            "with": 8,
+            "without": 0
+          }
+        },
+        "commentaryParagraphsWithoutCode": 0,
+        "explanationNoneMarkers": 0,
+        "applicationNotes": 118,
+        "applicationNotesWithConsiderations": 118,
+        "ambiguousHeadings": [],
+        "contentTablesRead": 118,
+        "contentTablesUnread": []
+      }
+    ],
+    "unlinkedCommentaryCodes": [
+      {
+        "book": "별책 7",
+        "code": "[12동역-01-01]"
+      },
+      {
+        "book": "별책 7",
+        "code": "[12동역-01-02]"
+      },
+      {
+        "book": "별책 7",
+        "code": "[9사(일사)08-2]",
+        "note": "코드 표기를 읽지 못한 해설 문단(원문 오기로 보임). 문단은 applicationNotes 의 explanationOrphans 에 그대로 있다"
+      },
+      {
+        "book": "별책 7",
+        "code": "[9사(일사)08-3]",
+        "note": "코드 표기를 읽지 못한 해설 문단(원문 오기로 보임). 문단은 applicationNotes 의 explanationOrphans 에 그대로 있다"
+      },
+      {
+        "book": "별책 7",
+        "code": "[9사(일사]11-01]",
+        "note": "코드 표기를 읽지 못한 해설 문단(원문 오기로 보임). 문단은 applicationNotes 의 explanationOrphans 에 그대로 있다"
+      },
+      {
+        "book": "별책 9",
+        "code": "[10과탐02-01-03]"
+      },
+      {
+        "book": "별책 10",
+        "code": "[12자립02-02]"
+      },
+      {
+        "book": "별책 10",
+        "code": "[12자립02-03]"
+      },
+      {
+        "book": "별책 10",
+        "code": "[12자립02-04]"
+      },
+      {
+        "book": "별책 10",
+        "code": "[12자립02-04]"
+      },
+      {
+        "book": "별책 16",
+        "code": "[12러회01-9]",
+        "note": "코드 표기를 읽지 못한 해설 문단(원문 오기로 보임). 문단은 applicationNotes 의 explanationOrphans 에 그대로 있다"
+      },
+      {
+        "book": "별책 21",
+        "code": "[12스경02-03]"
+      }
+    ],
+    "booksWithoutReadableContentTable": [
+      "별책 15"
+    ],
+    "totals": {
+      "standards": 4296,
+      "withCommentary": 2545,
+      "withoutCommentary": 1751,
+      "applicationNotes": 915,
+      "contentTablesRead": 541,
+      "contentTablesUnread": 3,
+      "commentaryCodesWithoutStandard": 12
+    }
   }
 }

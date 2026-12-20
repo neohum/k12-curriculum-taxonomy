@@ -159,6 +159,8 @@ function readCfb(buf, limits) {
 const TAG_PARA_HEADER = 66;
 const TAG_PARA_TEXT = 67;
 const TAG_CTRL_HEADER = 71;
+const TAG_LIST_HEADER = 72;
+const TAG_TABLE = 77;
 const TAG_EQEDIT = 88;
 
 // 제어 문자 폭: 1 wchar(char) 또는 8 wchar(inline/extended)
@@ -288,6 +290,121 @@ export function hwpParagraphs(buf, limits = {}) {
     let data = readStream(paths.get(p));
     if (compressed) data = inflateSection(data, p, lim.maxInflateBytes);
     out.push(...sectionParagraphs(data));
+  }
+  return out;
+}
+
+// ---- 표 구조를 보존하는 읽기 ------------------------------------------------
+// hwpParagraphs 는 표 칸을 문단 하나씩 펴서 칸의 행·열을 잃는다. 내용 체계처럼 표 구조가 뜻을 갖는
+// 자료를 위해, 같은 레코드에서 "본문 문단"과 "표(칸마다 행·열·합침 + 칸 안의 문단)"를 나눠 돌려준다.
+// hwpParagraphs 의 동작은 바꾸지 않는다.
+function buildTree(recs) {
+  const roots = [];
+  const stack = [];
+  for (const r of recs) {
+    const node = { rec: r, children: [] };
+    while (stack.length && stack[stack.length - 1].rec.level >= r.level) stack.pop();
+    if (stack.length) stack[stack.length - 1].children.push(node);
+    else roots.push(node);
+    stack.push(node);
+  }
+  return roots;
+}
+
+function findEqScript(node) {
+  for (const c of node.children) {
+    if (c.rec.tag === TAG_EQEDIT) return eqScript(c.rec.data);
+    const deeper = findEqScript(c);
+    if (deeper !== undefined) return deeper;
+  }
+  return undefined;
+}
+
+// 표가 아닌 제어(글상자·도형 등) 안의 문단을 문서 순서로 모은다. hwpParagraphs 도 이 문단들을 펴서 읽는다.
+function innerParagraphs(node, out) {
+  for (const c of node.children) {
+    if (c.rec.tag === TAG_PARA_HEADER) out.push(paraNode(c));
+    else innerParagraphs(c, out);
+  }
+  return out;
+}
+
+// 문단 노드 하나 → { text, parts }. parts 는 이 문단에 붙은 표와 글상자 안 문단을 제어 순서대로 담는다.
+function paraNode(node) {
+  let text = null;
+  const ctrls = [];
+  const parts = [];
+  for (const c of node.children) {
+    if (c.rec.tag === TAG_PARA_TEXT) text = c.rec.data;
+    else if (c.rec.tag === TAG_CTRL_HEADER) {
+      if (c.rec.data.length < 4) fail('CTRL_HEADER record too short');
+      const id = Buffer.from(c.rec.data.subarray(0, 4)).reverse().toString('latin1');
+      const ctrl = { id };
+      if (id === 'eqed') ctrl.script = findEqScript(c);
+      ctrls.push(ctrl);
+      if (id === 'tbl ') parts.push({ table: tableNode(c) });
+      else for (const para of innerParagraphs(c, [])) parts.push({ para });
+    }
+  }
+  return { text: text ? paragraphText(text, ctrls) : '', parts };
+}
+
+function tableNode(ctrl) {
+  const head = ctrl.children.find((c) => c.rec.tag === TAG_TABLE);
+  if (!head || head.rec.data.length < 8) fail('TABLE record missing or too short');
+  const rows = head.rec.data.readUInt16LE(4);
+  const cols = head.rec.data.readUInt16LE(6);
+  const cells = [];
+  let cur = null;
+  for (const c of ctrl.children) {
+    if (c.rec.tag === TAG_LIST_HEADER) {
+      const d = c.rec.data;
+      if (d.length < 16) fail('cell LIST_HEADER record too short');
+      cur = { col: d.readUInt16LE(8), row: d.readUInt16LE(10), colSpan: d.readUInt16LE(12), rowSpan: d.readUInt16LE(14), paragraphs: [] };
+      cells.push(cur);
+    } else if (c.rec.tag === TAG_PARA_HEADER && cur) {
+      cur.paragraphs.push(paraNode(c));
+    }
+  }
+  return { rows, cols, cells };
+}
+
+function emit(para, out) {
+  if (para.text !== '' || !para.parts.length) out.push({ kind: 'p', text: para.text });
+  for (const part of para.parts) {
+    if (part.table) out.push({ kind: 'table', ...part.table });
+    else emit(part.para, out);
+  }
+}
+
+/**
+ * HWP 5.x 버퍼 → 블록 배열(본문 순서). 블록은 { kind: 'p', text } 또는
+ * { kind: 'table', rows, cols, cells: [{row, col, rowSpan, colSpan, paragraphs: [{text, tables}]}] }.
+ * 표가 들어 있던 문단의 글자는 표 앞에 'p' 블록으로 먼저 나온다. 글상자 안 문단도 'p' 블록으로 나온다.
+ * 표 칸 안의 문단은 { text, parts } 이고 parts 에 안쪽 표({table})나 글상자 문단({para})이 올 수 있다.
+ */
+export function hwpBlocks(buf, limits = {}) {
+  const lim = { ...DEFAULT_LIMITS, ...limits };
+  const { paths, readStream } = readCfb(buf, lim);
+  const header = paths.get('FileHeader');
+  if (!header) fail('FileHeader stream missing');
+  const hb = readStream(header);
+  if (hb.length < 40 || !hb.toString('latin1', 0, 17).startsWith('HWP Document File')) fail('not an HWP 5.x FileHeader');
+  const props = hb.readUInt32LE(36);
+  if (props & 2) fail('password-protected HWP is not supported');
+  if (props & 4) fail('distribution (배포용) HWP is not supported');
+  const sections = [...paths.keys()]
+    .filter((p) => /^BodyText\/Section\d+$/.test(p))
+    .sort((a, b) => Number(a.match(/\d+$/)[0]) - Number(b.match(/\d+$/)[0]));
+  if (!sections.length) fail('no BodyText/Section streams');
+  const out = [];
+  for (const p of sections) {
+    let data = readStream(paths.get(p));
+    if ((props & 1) !== 0) data = inflateSection(data, p, lim.maxInflateBytes);
+    for (const node of buildTree([...records(data)])) {
+      if (node.rec.tag !== TAG_PARA_HEADER) continue;
+      emit(paraNode(node), out);
+    }
   }
   return out;
 }
