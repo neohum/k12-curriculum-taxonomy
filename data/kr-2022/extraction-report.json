@@ -419,7 +419,7 @@
             "without": 0
           }
         },
-        "commentaryParagraphsWithoutCode": 9,
+        "commentaryParagraphsWithoutCode": 11,
         "explanationNoneMarkers": 0,
         "applicationNotes": 137,
         "ambiguousHeadings": [],
@@ -1074,7 +1074,7 @@
             "without": 3
           }
         },
-        "commentaryParagraphsWithoutCode": 0,
+        "commentaryParagraphsWithoutCode": 1,
         "explanationNoneMarkers": 21,
         "applicationNotes": 136,
         "ambiguousHeadings": [],
@@ -1500,6 +1500,16 @@
       },
       {
         "book": "별책 7",
+        "code": "[9사(일사)08-2]",
+        "note": "코드 표기를 읽지 못한 해설 문단(원문 오기로 보임). 문단은 applicationNotes 의 explanationOrphans 에 그대로 있다"
+      },
+      {
+        "book": "별책 7",
+        "code": "[9사(일사)08-3]",
+        "note": "코드 표기를 읽지 못한 해설 문단(원문 오기로 보임). 문단은 applicationNotes 의 explanationOrphans 에 그대로 있다"
+      },
+      {
+        "book": "별책 7",
         "code": "[9사(일사]11-01]",
         "note": "코드 표기를 읽지 못한 해설 문단(원문 오기로 보임). 문단은 applicationNotes 의 explanationOrphans 에 그대로 있다"
       },
@@ -1524,6 +1534,11 @@
         "code": "[12자립02-04]"
       },
       {
+        "book": "별책 16",
+        "code": "[12러회01-9]",
+        "note": "코드 표기를 읽지 못한 해설 문단(원문 오기로 보임). 문단은 applicationNotes 의 explanationOrphans 에 그대로 있다"
+      },
+      {
         "book": "별책 21",
         "code": "[12스경02-03]"
       }
@@ -1538,7 +1553,7 @@
       "applicationNotes": 915,
       "contentTablesRead": 541,
       "contentTablesUnread": 3,
-      "commentaryCodesWithoutStandard": 9
+      "commentaryCodesWithoutStandard": 12
     }
   }
 }

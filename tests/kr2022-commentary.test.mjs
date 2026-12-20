@@ -84,8 +84,10 @@ test('extractBookCommentary: 해설은 코드로 연결하고 없는 성취기�
   P[7] = '(나) 성취기준 적용 시 고려 사항';
   P[8] = '고려 사항 한 줄이다.';
   P[9] = '(2) 다음 영역';
+  P[10] = '[9가02-01] 다음 영역 문장이다.';
   const rows = [1, 2, 3].map((n, i) => ({ code: `[9가01-0${n}]`, index: 1 + i, id: `b9:[9가01-0${n}]`, book: '별책 9' }));
-  const r = extractBookCommentary(P, rows);
+  const next = { code: '[9가02-01]', index: 10, id: 'b9:[9가02-01]', book: '별책 9' };
+  const r = extractBookCommentary(P, [...rows, next]);
   assert.equal(r.byStandard.get('b9:[9가01-01]').paragraphs[0], '[9가01-01]은 첫째에 대한 해설이다.');
   assert.deepEqual(r.byStandard.get('b9:[9가01-02]').sharedWith, ['b9:[9가01-02]', 'b9:[9가01-03]']);
   assert.equal(r.byStandard.get('b9:[9가01-03]').attachment, 'range');
@@ -365,6 +367,33 @@ test('Codex-2: 여러 행에 걸친 소범주 칸의 합침 범위를 보존한�
     [null, null, 2],
     ['한 줄 소범주', 1, 4],
   ]);
+});
+
+test('Codex2-1: 정상 해설 바로 뒤의 읽지 못한 코드 문단은 앞 해설에 붙이지 않고 분리해 보고한다', () => {
+  const P = [
+    '(1) 영역', '[9가01-01] 문장이다.', '[9가01-02] 둘째 문장이다.',
+    '(가) 성취기준 해설', '[9가01-01]은 정상 해설이다.', '[9가01(02]에서는 코드 표기가 깨진 해설이다.', '(2) 다음 영역', '[9가02-01] 다음.',
+  ];
+  const rows = [
+    { code: '[9가01-01]', index: 1, id: 'b9:[9가01-01]', book: '별책 9' },
+    { code: '[9가01-02]', index: 2, id: 'b9:[9가01-02]', book: '별책 9' },
+    { code: '[9가02-01]', index: 7, id: 'b9:[9가02-01]', book: '별책 9' },
+  ];
+  const r = extractBookCommentary(P, rows);
+  assert.deepEqual(r.byStandard.get('b9:[9가01-01]').paragraphs, ['[9가01-01]은 정상 해설이다.']);
+  assert.deepEqual(r.notes[0].explOrphans, ['[9가01(02]에서는 코드 표기가 깨진 해설이다.']);
+  assert.deepEqual(r.codeLike.map((c) => c.code), ['[9가01(02]']);
+});
+
+test('Codex2-2: 파일 끝의 짧은 번호 문단은 본문으로 보존한다', () => {
+  const P = ['(1) 영역', '[9가01-01] 문장이다.', '(가) 성취기준 해설', '[9가01-01]은 해설이다.', '(나) 성취기준 적용 시 고려 사항', '고려 한 줄.', '(1) 마지막 짧은 번호 문단'];
+  const rows = [{ code: '[9가01-01]', index: 1, id: 'b9:[9가01-01]', book: '별책 9' }];
+  const r = extractBookCommentary(P, rows);
+  assert.deepEqual(r.notes[0].consParagraphs.map((p) => p.text), ['고려 한 줄.', '(1) 마지막 짧은 번호 문단']);
+  assert.match(r.notes[0].warnings.join(), /제목이 아닌 본문/);
+  // 해설 자리의 파일 끝 번호 문단도 보존한다
+  const r2 = extractBookCommentary(['(1) 영역', '[9가01-01] 문장이다.', '(가) 성취기준 해설', '[9가01-01]은 해설이다.', '(1) 끝 문단'], rows);
+  assert.deepEqual(r2.notes[0].explOrphans, ['(1) 끝 문단']);
 });
 
 test('AC-6: standards.json 은 이 작업 시점의 내용과 바이트 단위로 같다(sha256 고정)', () => {

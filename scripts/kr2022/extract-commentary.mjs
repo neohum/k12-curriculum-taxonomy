@@ -55,8 +55,15 @@ const INNER_CODE = /^(\d{1,2})([^\[\]\s\d–−‐-][^\[\]\s]*?)-?(\d{2})[-–�
 // 영역 제목 뒤에는 성취기준 목록(extractBook 이 성취기준으로 센 줄)이나 목록 머리 기호가 온다.
 // 뒤가 목록이 아니라 해설·고려 사항 본문이면 제목이 아니다. 해설 문단도 코드로 시작하므로 코드 모양만으로는 가리지 못한다.
 export function followedByList(next, nextIsStandardRow) {
-  if (next === null || next === undefined) return true;
+  // 파일 끝(뒤에 아무것도 없음)의 문단은 제목일 근거가 없으므로 본문으로 본다.
+  if (next === null || next === undefined) return false;
   return nextIsStandardRow || /^\[(초등학교|중학교|고등학교)/.test(next) || /^[\ue000-\uf8ff\u{f0000}-\u{ffffd}]/u.test(next);
+}
+
+// 맨 앞이 성취기준 코드처럼 생겼지만(예: "[9사(일사]11-01]에서는") parseLeader 가 읽지 못한 문단
+export function codeLikeLead(s) {
+  const lead = s.split(/\s/)[0];
+  return /^\[+\d{1,2}[가-힣A-Za-z(Ⅰ-Ⅲ]/.test(lead) && lead.includes(']');
 }
 
 export function isDomainHeading(s) {
@@ -239,6 +246,12 @@ export function extractBookCommentary(paragraphs, rows) {
           note.explOrphans.push(trimText(s));
           last = null;
         }
+      } else if (codeLikeLead(s)) {
+        // 코드처럼 보이지만 읽지 못한 문단은 앞 해설의 이어지는 문단으로 보지 않고 분리해 보존·보고한다.
+        note.explOrphans.push(trimText(s));
+        const lead = s.split(/\s/)[0];
+        codeLike.push({ code: lead.slice(0, lead.lastIndexOf(']') + 1), paragraphIndex: i });
+        last = null;
       } else if (NONE_MARK.test(s) && !last) {
         note.explNone = true;
       } else if (last) {
@@ -251,8 +264,6 @@ export function extractBookCommentary(paragraphs, rows) {
         }
       } else {
         note.explOrphans.push(trimText(s));
-        const lead = s.split(/\s/)[0];
-        if (/^\[+\d/.test(lead) && lead.includes(']')) codeLike.push({ code: lead.slice(0, lead.lastIndexOf(']') + 1), paragraphIndex: i });
       }
     } else {
       const par = withEquations(s);
