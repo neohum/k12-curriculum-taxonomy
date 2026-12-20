@@ -521,6 +521,15 @@ test('AGY1-6: 공백·한글이 든 경로에서도 CLI 가 실행된다(조용�
   assert.match(r.stderr, /--raw-dir/);
 });
 
+test('Codex6-1: extract-standards.mjs 도 공백·한글 경로에서 조용히 건너뛰지 않는다', () => {
+  const base = mkdtempSync(path.join(tmpdir(), 'kr2022-경로 '));
+  const dest = path.join(base, '한글 폴더');
+  cpSync(path.resolve(__dirname, '../scripts/kr2022'), dest, { recursive: true });
+  const r = spawnSync(process.execPath, [path.join(dest, 'extract-standards.mjs')], { encoding: 'utf8' });
+  assert.notEqual(r.status, 0, '인자 없이 실행하면 --raw-dir 오류로 실패해야 한다(종료 코드 0 은 조용한 건너뜀)');
+  assert.match(r.stderr, /--raw-dir/);
+});
+
 test('AC-6: standards.json 은 이 작업 시점의 내용과 바이트 단위로 같다(sha256 고정)', () => {
   const sha = createHash('sha256').update(readFileSync(path.join(DIR, 'standards.json'))).digest('hex');
   assert.equal(sha, 'be00482c5d292282c32784761c00c816b2ed1e98b998bb8ba77299b728dcc580');

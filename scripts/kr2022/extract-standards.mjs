@@ -15,11 +15,11 @@
 // - 수식 개체는 한컴 수식 스크립트로만 존재한다. 한 글자 변수(x, y=x 등)와 times/div 만 평문으로
 //   옮기고, 나머지는 {{EQ:스크립트}} 로 남긴다. 어느 경우든 parseWarning 에 적는다.
 // - 코드 표기의 대시 변형(–, −)은 '-'로 정규화하고 parseWarning 에 원래 표기를 적는다.
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, realpathSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { hwpParagraphs } from './lib/hwp5.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -369,4 +369,5 @@ function main() {
   console.log(JSON.stringify(report.totals));
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) main();
+// 경로의 공백·한글은 import.meta.url 에서 퍼센트 인코딩되므로 문자열 비교 대신 URL 로 맞춘다.
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(resolve(process.argv[1]))).href) main();
