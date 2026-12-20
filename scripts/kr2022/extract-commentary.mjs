@@ -151,7 +151,7 @@ export function extractBookCommentary(paragraphs, rows) {
       const e = byStandard.get(r.id) ?? { paragraphs: [], leaders: [], attachment, sharedWith: [], shares: [], warnings: [] };
       e.paragraphs.push(par);
       e.leaders.push(leader);
-      e.shares.push({ leader, ids: rowsHit.map((x) => x.id) });
+      e.shares.push({ leader, ids: rowsHit.map((x) => x.id), continuation: false });
       e.sharedWith = [...new Set([...e.sharedWith, ...(rowsHit.length > 1 ? rowsHit.map((x) => x.id) : [])])];
       if (e.paragraphs.length > 1) e.warnings.push('같은 성취기준에 해설 문단이 둘 이상 있어 줄바꿈으로 이어 붙임');
       if (warn) e.warnings.push(warn);
@@ -273,6 +273,8 @@ export function extractBookCommentary(paragraphs, rows) {
         for (const r of last) {
           const e = byStandard.get(r.id);
           e.paragraphs.push(par.text);
+          // 이어지는 문단은 앞 문단과 같은 공유 대상을 갖는다(paragraphs 와 shares 를 1:1 로 맞춘다).
+          e.shares.push({ leader: null, ids: e.shares[e.shares.length - 1].ids, continuation: true });
           e.warnings.push('코드로 시작하지 않는 이어지는 문단을 앞 해설에 붙임');
           if (par.warning) e.warnings.push(par.warning);
         }
@@ -512,7 +514,7 @@ export const COMMENTARY_PROVENANCE = {
   leader: { kind: 'verbatim', note: '해설 문단 맨 앞의 코드 표기 그대로(예: "[4과09-01∼02]"). 해설이 없으면 null.' },
   attachment: { kind: 'derived-from-structure', note: '해설을 성취기준에 붙인 방식. code: 코드 하나로 시작, list: 여러 코드를 나열, range: "∼" 또는 "~"로 이은 범위를 목록의 성취기준으로 펼침, mixed: 방식이 섞임. 해설이 없으면 null.' },
   sharedWithStandardIds: { kind: 'derived-from-structure', note: '해설 문단이 둘 이상의 성취기준에 걸린 경우 그 문단들의 대상 id 합집합(자기 자신 포함). 하나에만 붙은 문단만 있으면 빈 배열.' },
-  paragraphShares: { kind: 'derived-from-structure', note: '붙은 해설 문단(앞에서부터 순서대로)마다 그 문단의 코드 표기(leader)와 걸린 성취기준 id. 문단마다 대상이 다를 때 어느 문단이 누구와 공유되는지 여기서 본다. 해설이 없으면 빈 배열.' },
+  paragraphShares: { kind: 'derived-from-structure', note: 'commentary 를 이룬 문단과 1:1 로 같은 순서(commentary 는 이 문단들을 줄바꿈으로 이은 것)이며, 문단마다 코드 표기(leader), 코드 없이 이어지는 문단이면 leader null·continuation true, 걸린 성취기준 id. 문단마다 대상이 다를 때 어느 문단이 누구와 공유되는지 여기서 본다. 해설이 없으면 빈 배열.' },
   source: { kind: 'derived-from-structure', note: 'book 은 별책 번호. 쪽 번호는 PDF 대조가 필요해 넣지 않았다.' },
   parseWarning: { kind: 'derived-from-structure', note: '추출기가 남긴 경고' },
 };
@@ -605,7 +607,7 @@ export function run({ rawDir, sources, standardsDoc, existingReport }) {
         leader: e ? e.leaders[0] : null,
         attachment: e ? e.attachment : null,
         sharedWithStandardIds: e ? e.sharedWith : [],
-        paragraphShares: e ? e.shares.map((x) => ({ leader: x.leader, standardIds: x.ids })) : [],
+        paragraphShares: e ? e.shares.map((x) => ({ leader: x.leader, continuation: x.continuation, standardIds: x.ids })) : [],
         source: { book: book.book },
         parseWarning: e && e.warnings.length ? [...new Set(e.warnings)].join('; ') : null,
       });

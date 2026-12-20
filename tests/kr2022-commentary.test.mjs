@@ -241,6 +241,7 @@ test('AC-2: 성취기준마다 정확히 한 줄이 있고, 해설이 없으면 
       assert.deepEqual([c.leader, c.attachment, c.sharedWithStandardIds, c.paragraphShares, c.parseWarning], [null, null, [], [], null]);
     } else {
       assert.ok(c.commentary.length > 0 && c.commentary === c.commentary.trim());
+      assert.ok(c.paragraphShares.length > 0 && c.paragraphShares[0].continuation === false && c.paragraphShares[0].leader === c.leader, `${c.standardId}: paragraphShares 가 문단과 맞지 않음`);
       assert.ok(c.commentary.startsWith(c.leader), `${c.standardId}: 해설이 원문 코드 표기로 시작하지 않음`);
     }
   }
@@ -426,8 +427,27 @@ test('Codex3-2: 한 성취기준이 서로 다른 공유 해설 문단에 속하
   const r = extractBookCommentary(P, rows);
   const a = r.byStandard.get('b9:[9가01-01]');
   assert.deepEqual(a.shares.map((x) => x.ids), [['b9:[9가01-01]', 'b9:[9가01-02]'], ['b9:[9가01-01]', 'b9:[9가01-03]']]);
+  assert.deepEqual(a.shares.map((x) => x.continuation), [false, false]);
   assert.deepEqual(a.sharedWith, ['b9:[9가01-01]', 'b9:[9가01-02]', 'b9:[9가01-03]'], 'sharedWith 는 모든 공유 대상의 합집합');
   assert.deepEqual(r.byStandard.get('b9:[9가01-02]').shares.map((x) => x.ids.length), [2]);
+});
+
+test('Codex4-1: 이어지는 문단도 paragraphs 와 1:1 로 공유 관계를 갖는다', () => {
+  const P = [
+    '(1) 영역', '[9가01-01] a.', '[9가01-02] b.', '[9가01-03] c.',
+    '(가) 성취기준 해설', '[9가01-01], [9가01-02] 첫 공유 문단이다.', '코드 없이 이어지는 문단이다.', '[9가01-01], [9가01-03] 둘째 공유 문단이다.', '(2) 다음', '[9가02-01] d.',
+  ];
+  const rows = ['01', '02', '03'].map((n, i) => ({ code: `[9가01-${n}]`, index: 1 + i, id: `b9:[9가01-${n}]`, book: '별책 9' }));
+  rows.push({ code: '[9가02-01]', index: 9, id: 'b9:[9가02-01]', book: '별책 9' });
+  const r = extractBookCommentary(P, rows);
+  const a = r.byStandard.get('b9:[9가01-01]');
+  assert.equal(a.paragraphs.length, 3);
+  assert.equal(a.shares.length, a.paragraphs.length, '문단 수와 공유 항목 수가 같아야 한다');
+  assert.deepEqual(a.shares.map((x) => [x.continuation, x.ids]), [
+    [false, ['b9:[9가01-01]', 'b9:[9가01-02]']],
+    [true, ['b9:[9가01-01]', 'b9:[9가01-02]']],
+    [false, ['b9:[9가01-01]', 'b9:[9가01-03]']],
+  ]);
 });
 
 test('AC-6: standards.json 은 이 작업 시점의 내용과 바이트 단위로 같다(sha256 고정)', () => {
