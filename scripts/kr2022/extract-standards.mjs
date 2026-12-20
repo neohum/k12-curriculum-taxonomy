@@ -41,9 +41,9 @@ function parseArgs(argv) {
   return args;
 }
 
-const sha256 = (buf) => createHash('sha256').update(buf).digest('hex');
+export const sha256 = (buf) => createHash('sha256').update(buf).digest('hex');
 
-function loadVerified(rawDir, file) {
+export function loadVerified(rawDir, file) {
   const buf = readFileSync(join(rawDir, file.fileName));
   const got = sha256(buf);
   if (got !== file.sha256) throw new Error(`sha256 mismatch for ${file.fileName}: expected ${file.sha256}, got ${got}`);
@@ -55,10 +55,10 @@ function loadVerified(rawDir, file) {
 // (예: [10공수1-01-01], [12미적Ⅰ-02-03], [9사(지리)01-01]).
 const DASH = '[-–−‐]';
 // 원문에 여는 대괄호가 빠진 경우가 있어(별책 22 '12연몸02-04] …') '['는 선택으로 받고 경고를 남긴다.
-const CODE_AT_START = new RegExp(`^\\[?(\\d{1,2})([^\\[\\]\\s\\d–−‐-][^\\[\\]\\s]*?)${DASH}?(\\d{2})${DASH}(\\d{2})\\](?=\\s)`);
+export const CODE_AT_START = new RegExp(`^\\[?(\\d{1,2})([^\\[\\]\\s\\d–−‐-][^\\[\\]\\s]*?)${DASH}?(\\d{2})${DASH}(\\d{2})\\](?=\\s)`);
 export const CODE_FORMAT = /^\[(2|4|6|9|10|12)[^\[\]\s\d-][^\[\]\s]*?-?\d{2}-\d{2}\]$/;
 
-function normalizeCode(raw) {
+export function normalizeCode(raw) {
   return (raw.startsWith('[') ? raw : `[${raw}`).replace(/[–−‐]/g, '-');
 }
 
@@ -70,8 +70,8 @@ function schoolLevelOf(grade) {
 }
 
 // ---- 수식 ----------------------------------------------------------------
-const EQ = /\{\{EQ:([\s\S]*?)\}\}/g;
-function renderEquations(text) {
+export const EQ = /\{\{EQ:([\s\S]*?)\}\}/g;
+export function renderEquations(text) {
   const notes = [];
   const out = text.replace(EQ, (m, script) => {
     const s = script.replace(/[`~\s]/g, '');
@@ -135,9 +135,9 @@ function locateInPdf(pagesSquashed, code, textNoEq) {
 }
 
 // ---- 구조 추적 ------------------------------------------------------------
-const GRADE_HEADING = /^\[(초등학교|중학교|고등학교)\s*([0-9]\s*[~∼]\s*[0-9]\s*학년)?[^\]]*\]$/;
-const DOMAIN_HEADING = /^\((\d{1,2})\)\s*(.+)$/;
-const SECTION_RESET = /^(\d\.\s|가\.\s*내용 체계|다\.\s)/;
+export const GRADE_HEADING = /^\[(초등학교|중학교|고등학교)\s*([0-9]\s*[~∼]\s*[0-9]\s*학년)?[^\]]*\]$/;
+export const DOMAIN_HEADING = /^\((\d{1,2})\)\s*(.+)$/;
+export const SECTION_RESET = /^(\d\.\s|가\.\s*내용 체계|다\.\s)/;
 const EXPL_HEADING = /^\((가|나|다)\)\s*성취기준/;
 const COURSE_PREFIX = /^(일반 선택|진로 선택|융합 선택|공통)( 과목)?\s*[-–]\s*/;
 

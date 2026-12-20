@@ -6,7 +6,9 @@
 |---|---|
 | `standards.json` | 성취기준 목록. 형식은 아래 "필드" 절에 있습니다. |
 | `sources.json` | 원문 파일(HWP·PDF)의 NCIC 다운로드 URL, 받은 시각, sha256. 원본 파일은 저장소에 넣지 않습니다. |
-| `extraction-report.json` | 별책별 추출 개수, 원문에서 같은 코드가 겹치는 경우(`codeConflicts`), 해설에만 나오는 코드 오기(`unextractedCodes`) |
+| `extraction-report.json` | 별책별 추출 개수, 원문에서 같은 코드가 겹치는 경우(`codeConflicts`), 해설에만 나오는 코드 오기(`unextractedCodes`). `commentary` 절에는 별책(과목)별 해설 있음/없음 수, 읽은 내용 체계 표 수, 읽지 못한 표와 이유, 성취기준에 연결하지 못한 해설 코드(`unlinkedCommentaryCodes`)가 있습니다. |
+| `commentary.json` | 성취기준 해설과 「성취기준 적용 시 고려 사항」. 아래 "해설과 고려 사항" 절 |
+| `content-system.json` | 내용 체계 표(핵심 아이디어, 범주, 학년군별 내용 요소). 아래 "내용 체계" 절 |
 | `prerequisites.manual.json` | 사람이 직접 넣는 선수관계. `from`과 `to`에는 `id`를 씁니다. 검토 화면(`/review/#prereq`)에서 넣을 수 있고, 학년 역전(코드 숫자 2·4·6·9·10·12 순서로 판단, 같은 학년군은 허용)·순환·자기 간선·없는 id·중복은 거부됩니다(`src/core/kr2022/manual-rules.mjs`). |
 
 ## 무엇이 원문 그대로이고 무엇이 붙인 값인가
@@ -52,11 +54,41 @@ node scripts/kr2022/extract-standards.mjs --raw-dir <sources.json의 파일을 �
 - 받아 둔 파일의 sha256이 `sources.json`과 다르면 멈춥니다.
 - 원본 파일이 있을 때 `KR2022_RAW_DIR=<폴더> npm test`를 실행하면, 전체를 다시 추출한 결과가 커밋된 `standards.json`과 바이트 단위로 같은지 확인합니다.
 
+## 해설과 고려 사항 (`commentary.json`)
+
+같은 원문(별책 HWP)의 "(가) 성취기준 해설"과 "(나) 성취기준 적용 시 고려 사항"입니다. 해설·고려 사항은 요약하거나 고쳐 쓰지 않았고 앞뒤 공백만 지웠습니다. 수식은 위 "수식" 절과 같은 방식입니다. 필드별 출처는 최상위 `fieldProvenance`·`fieldProvenanceNotes`에 있습니다.
+
+- `commentaries`: `standards.json`의 성취기준마다 정확히 한 줄(4,296줄, 같은 순서).
+  - `commentary`: 해설 문단 그대로(코드 표기 포함). **해설이 없으면 `null`**이고 문장을 만들어 채우지 않습니다.
+  - `leader`: 문단 맨 앞의 코드 표기 그대로(예: `[4과09-01∼02]`). `attachment`는 코드 하나(`code`), 코드 나열(`list`), `∼`·`~` 범위(`range`), 섞임(`mixed`) 중 하나입니다. 하나의 문단이 여러 성취기준에 걸리면 같은 글이 각각에 붙고 `sharedWithStandardIds`에 대상이 적힙니다.
+  - 연결은 해설 제목 바로 위 영역 목록 안에서만 코드로 합니다. 목록에 없는 코드(원문 오기)는 어느 성취기준에도 붙이지 않고 보고서의 `unlinkedCommentaryCodes`에 적으며, 문단은 `applicationNotes[].explanationOrphans`에 그대로 보존합니다. 같은 목록에 같은 코드가 두 번 나오는 별책 21 `[12스경02-02]`는 해설을 목록 순서로 붙였고, 해설이 `[12스경02-03]`이라 부르는 두 번째 항목(`b21:[12스경02-02]#2`)은 비어 있습니다.
+- `applicationNotes`: 영역 단위의 고려 사항. `coversStandardIds`가 그 영역 목록의 성취기준이고, `paragraphs`가 문단입니다. 해설 자리에 "없음"만 있으면 `explanationNone: true`, 코드로 시작하지 않아 붙일 곳이 없는 해설 문단(영역 전체 설명 등)은 `explanationOrphans`에 있습니다.
+
+## 내용 체계 (`content-system.json`)
+
+별책의 "내용 체계" 표를 칸 구조 그대로 읽은 것입니다(`scripts/kr2022/lib/hwp5.mjs`의 `hwpBlocks`가 HWP 표의 행·열·합침을 보존합니다).
+
+- `tables`: 읽은 표 541개. 표마다 `heading`(표 바로 앞 문단)과 `areaName`("(n) 이름" 꼴일 때만, 아니면 `null`), `coreIdeas`(핵심 아이디어), `columns`(내용 칸 열 머리: 학교급·학년군 또는 영역 이름), `categories`(지식·이해 / 과정·기능 / 가치·태도 → `rows[]` → `cells[].items`).
+- 원문의 칸이 합쳐져 있으면 `cells[].colSpan`·`rowSpan`·`merged`로 표시합니다(예: 한국사 표에서 과정·기능은 3~4학년과 5~6학년이 한 칸). `gradeBandSplit: false`는 학년군으로 나뉘지 않은 표(고등학교 과목 등)입니다. 원문의 "-"(해당 없음) 표시도 그대로 둡니다.
+- `unreadTables`: 읽지 못한 표와 이유, 칸 그대로의 내용. 별책 15(바른 생활·슬기로운 생활·즐거운 생활)의 3개는 영역·핵심 아이디어·교과별 열이 한 표에 있는 다른 배치라 읽지 않았습니다.
+- 성취기준의 `domain`("달라지는 시대, 변화하는 생활 모습" 등)과 내용 체계의 영역("한국사" 등)은 원문에서 이름으로 이어져 있지 않아 연결 필드를 만들지 않았습니다.
+
+## 해설·내용 체계 재현
+
+```
+node scripts/kr2022/extract-standards.mjs --raw-dir <폴더>      # 먼저 (standards.json, extraction-report.json)
+node scripts/kr2022/extract-commentary.mjs --raw-dir <폴더>     # commentary.json, content-system.json, 보고서의 commentary 절
+```
+
+- `extract-standards.mjs`는 보고서를 새로 쓰므로 `commentary` 절이 지워집니다. 이어서 `extract-commentary.mjs`를 다시 실행하세요.
+- `extract-commentary.mjs`는 HWP 파일만 읽습니다(PDF·`pdftotext` 불필요). 파일의 sha256이 `sources.json`과 다르면 멈추고, 원문에서 다시 센 성취기준이 `standards.json`과 다르면 멈춥니다.
+- `KR2022_RAW_DIR=<폴더> npm test`는 해설·내용 체계도 다시 추출해 커밋된 파일과 바이트 단위로 비교합니다.
+
 ## 저작권과 이용 조건
 
 - 고시 원문(별책 포함)은 저작권법 제7조 제2호(국가 또는 지방자치단체의 고시)에 따라 보호받지 못하는 저작물이라고 보는 것이 이 저장소의 판단입니다.
 - 다만 원문을 받은 국가교육과정정보센터(NCIC) 게시물에는 **공공누리 제2유형(출처표시·상업적 이용 금지)** 표시가 붙어 있습니다.
-- 해설서·평가기준 등 고시가 아닌 자료는 포함하지 않았습니다.
+- 해설서·평가기준 등 고시가 아닌 자료는 포함하지 않았습니다. 성취기준 해설과 내용 체계는 고시 별책 본문에 들어 있는 내용입니다.
 - 이 설명은 **법률 자문이 아닙니다.** 상업적으로 이용하기 전에는 권리자(교육부·NCIC)에게 이용 조건을 확인하세요.
 
 ## 범위 밖
