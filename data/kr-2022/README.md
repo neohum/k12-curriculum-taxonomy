@@ -84,6 +84,12 @@ node scripts/kr2022/extract-commentary.mjs --raw-dir <폴더>     # commentary.j
 - `extract-commentary.mjs`는 HWP 파일만 읽습니다(PDF·`pdftotext` 불필요). 파일의 sha256이 `sources.json`과 다르면 멈추고, 원문에서 다시 센 성취기준이 `standards.json`과 다르면 멈춥니다.
 - `KR2022_RAW_DIR=<폴더> npm test`는 해설·내용 체계도 다시 추출해 커밋된 파일과 바이트 단위로 비교합니다.
 
+## 알려진 한계: 미처리와 해설 없음은 다르다
+
+- **해설 없음**은 원문에 그 성취기준의 해설이 없다는 뜻입니다. `commentary.json`에서 `commentary: null`이고, 1,751개입니다(별책별 수는 `extraction-report.json`의 `commentary.books`).
+- **미처리**는 원문에 있는데 뽑지 못한 것입니다. 해설 쪽은 코드 오기 때문에 어느 성취기준에도 연결하지 못한 해설 12건(`unlinkedCommentaryCodes`, 문단은 `explanationOrphans`에 그대로 있음)이고, 내용 체계 쪽은 읽지 못한 표 3개(별책 15, `content-system.json`의 `unreadTables`)입니다. 미처리 성취기준의 해설을 `null`로 둔 경우도 있어(예: `b21:[12스경02-02]#2`), `null`만으로는 둘을 가를 수 없으니 이 두 목록을 함께 보세요.
+- 이 수(해설 12건, 표 3개, 읽은 표 541개)는 `tests/kr2022-commentary.test.mjs`가 고정합니다. 수가 늘어나면 시험이 실패하고, 줄어도 실패하므로 이 절을 함께 고쳐야 합니다.
+
 ## 저작권과 이용 조건
 
 - 고시 원문(별책 포함)은 저작권법 제7조 제2호(국가 또는 지방자치단체의 고시)에 따라 보호받지 못하는 저작물이라고 보는 것이 이 저장소의 판단입니다.

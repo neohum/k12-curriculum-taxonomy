@@ -530,6 +530,28 @@ test('Codex6-1: extract-standards.mjs 도 공백·한글 경로에서 조용히 
   assert.match(r.stderr, /--raw-dir/);
 });
 
+test('미처리 범위는 알려진 한계로 고정한다: 늘거나 줄면 README 의 한계 목록을 함께 고친다', () => {
+  const t = report.commentary.totals;
+  assert.equal(t.commentaryCodesWithoutStandard, 12, '연결하지 못한 해설 코드 수');
+  assert.equal(report.commentary.unlinkedCommentaryCodes.length, t.commentaryCodesWithoutStandard);
+  assert.equal(t.contentTablesUnread, 3, '읽지 못한 내용 체계 표 수');
+  assert.equal(t.contentTablesRead, 541, '읽은 내용 체계 표 수');
+  assert.equal(contentSystem.unreadTables.length, t.contentTablesUnread);
+  assert.equal(contentSystem.tables.length, t.contentTablesRead);
+});
+
+test('이 계획이 쓰는 입력(해설 네 건)에는 미처리가 없다', () => {
+  const unlinked = new Set(report.commentary.unlinkedCommentaryCodes.map((u) => u.code));
+  for (const [id, book] of [['b7:[6사05-01]', '별책 7'], ['b5:[6국04-03]', '별책 5'], ['b14:[9영02-03]', '별책 14'], ['b9:[10통과2-02-05]', '별책 9']]) {
+    const std = stdById.get(id);
+    assert.ok(std, id);
+    assert.ok(!unlinked.has(std.code), `${std.code} 가 연결하지 못한 해설에 들어 있다`);
+    assert.equal(std.source.book, book);
+    assert.ok(!report.commentary.booksWithoutReadableContentTable.includes(book), `${book} 의 내용 체계 표를 읽지 못했다`);
+    assert.ok(report.commentary.books.find((b) => b.book === book).contentTablesUnread.length === 0, `${book} 에 못 읽은 표가 있다`);
+  }
+});
+
 test('AC-6: standards.json 은 이 작업 시점의 내용과 바이트 단위로 같다(sha256 고정)', () => {
   const sha = createHash('sha256').update(readFileSync(path.join(DIR, 'standards.json'))).digest('hex');
   assert.equal(sha, 'be00482c5d292282c32784761c00c816b2ed1e98b998bb8ba77299b728dcc580');
